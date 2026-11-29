@@ -1,0 +1,1 @@
+"""StudyNova FastAPI application."""
