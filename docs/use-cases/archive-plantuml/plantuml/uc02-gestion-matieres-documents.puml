@@ -1,0 +1,31 @@
+@startuml
+
+title StudyNova - Gestion des matières et des documents
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #BFE3FF
+  BorderColor #1976D2
+}
+
+actor "Utilisateur" as utilisateur
+
+rectangle "StudyNova" {
+  usecase "Créer une matière" as creerMatiere
+  usecase "Modifier une matière" as modifierMatiere
+  usecase "Supprimer une matière" as supprimerMatiere
+  usecase "Consulter ses cours" as consulterCours
+  usecase "Suprpimer un document" as supprimerDoc
+  usecase "Importer un PDF" as importerPDF
+
+}
+
+utilisateur --> creerMatiere
+utilisateur --> modifierMatiere
+utilisateur --> supprimerMatiere
+utilisateur --> consulterCours
+utilisateur --> supprimerDoc
+utilisateur --> importerPDF
+
+@enduml

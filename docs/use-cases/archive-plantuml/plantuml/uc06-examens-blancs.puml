@@ -1,0 +1,41 @@
+@startuml
+
+title StudyNova - Examens blancs
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #BFE3FF
+  BorderColor #1976D2
+}
+skinparam linetype ortho
+
+actor "Utilisateur" as utilisateur
+
+rectangle "StudyNova" as studynova {
+  usecase "Configurer un examen blanc" as configurerExamen
+  usecase "Générer les questions" as genererQuestions
+  usecase "Démarrer un examen chronométré" as demarrerExamen
+  usecase "Soumettre ses réponses" as soumettreReponses
+  usecase "Consulter la correction" as consulterCorrection
+  usecase "Consulter le score" as consulterScore
+}
+
+actor "IA" as ia
+utilisateur -[hidden]right- studynova
+genererQuestions -[hidden]right- ia
+configurerExamen -[hidden]right- ia
+demarrerExamen -[hidden]right- ia
+soumettreReponses -[hidden]right- ia
+consulterCorrection -[hidden]right- ia
+consulterScore -[hidden]right- ia
+
+utilisateur --> configurerExamen
+utilisateur --> genererQuestions
+utilisateur --> demarrerExamen
+utilisateur --> soumettreReponses
+utilisateur --> consulterCorrection
+utilisateur --> consulterScore
+ia -left-> genererQuestions
+
+@enduml

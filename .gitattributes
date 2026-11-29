@@ -1,0 +1,8 @@
+# Fins de ligne normalisées en LF dans le dépôt, quel que soit le système de chacun
+* text=auto eol=lf
+
+# Fichiers binaires : jamais de conversion ni de diff texte
+*.png binary
+*.jpg binary
+*.pdf binary
+*.fig binary

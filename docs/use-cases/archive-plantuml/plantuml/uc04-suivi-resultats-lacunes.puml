@@ -1,0 +1,30 @@
+@startuml
+
+title StudyNova - Suivi des résultats et des lacunes
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #BFE3FF
+  BorderColor #1976D2
+}
+
+actor "Étudiant" as etudiant
+
+rectangle "StudyNova" {
+  usecase "Voir ses résultats" as voirResultats
+  usecase "Visualiser sa progression" as visualiserProgression
+  usecase "Voir les thèmes faibles" as voirThemesFaibles
+  usecase "Identifier ses lacunes" as identifierLacunes
+  usecase "Consulter des recommandations" as consulterRecommandations
+  usecase "Consulter son historique" as consulterHistorique
+}
+
+etudiant --> voirResultats
+etudiant --> visualiserProgression
+etudiant --> voirThemesFaibles
+etudiant --> identifierLacunes
+etudiant --> consulterRecommandations
+etudiant --> consulterHistorique
+
+@enduml

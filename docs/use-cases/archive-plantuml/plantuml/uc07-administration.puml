@@ -1,0 +1,32 @@
+@startuml
+
+title StudyNova - Administration de StudyNova
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #BFE3FF
+  BorderColor #1976D2
+}
+
+actor "Administrateur" as administrateur
+
+rectangle "StudyNova" as studynova {
+  usecase "Rechercher un compte" as rechercherCompte
+  usecase "Consulter les comptes" as consulterComptes
+  usecase "Désactiver/réactiver un compte" as gererActivationCompte
+  usecase "Consulter les statistiques" as consulterStatistiques
+  usecase "Consulter les signalements" as consulterSignalements
+  usecase "Traiter un signalement" as traiterSignalement
+}
+
+administrateur -[hidden]right- studynova
+
+administrateur --> rechercherCompte
+administrateur --> consulterComptes
+administrateur --> gererActivationCompte
+administrateur --> consulterStatistiques
+administrateur --> consulterSignalements
+administrateur --> traiterSignalement
+
+@enduml

@@ -1,0 +1,236 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{amsmath,lmodern,geometry,setspace,array,tabularx,longtable,booktabs,enumitem,xcolor,hyperref,fancyhdr,titlesec,tikz,float}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\geometry{margin=2.35cm}
+\setstretch{1.13}
+\definecolor{navy}{HTML}{203451}
+\definecolor{muted}{HTML}{627084}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy}
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection}{.7em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{.7em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{.7em}{}
+\pagestyle{fancy}\fancyhf{}\fancyfoot[L]{\footnotesize StudyNova -- Cahier des charges}\fancyfoot[R]{\thepage}\renewcommand{\headrulewidth}{0pt}
+\setlist[itemize]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\newcommand{\statut}[1]{\textsf{\small\color{muted}[#1]}}
+\newcommand{\fiche}[5]{\subsubsection*{#1 -- #2 \statut{#3}}\noindent\textbf{Objectif.} #4\par\smallskip\noindent\textbf{Scénario et règles.} #5\par\medskip}
+\begin{document}
+\thispagestyle{empty}
+\vspace*{2.3cm}
+\begin{center}{\LARGE\bfseries CAHIER DES CHARGES}\par\vspace{1.2cm}{\Huge\bfseries StudyNova}\par\vspace{.4cm}{\large Plateforme intelligente de révision et de suivi des apprentissages}\par\vspace{1cm}\rule{.8\textwidth}{.7pt}\par\vspace{.6cm}\textit{Projet universitaire -- Master 1 Informatique}\end{center}
+\vspace{1.4cm}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{4.2cm}|X|}\hline
+Titre du projet & StudyNova\\\hline
+Étudiants du groupe & Mohammed BELRHALI\\ & Thomas FURFARO\\ & Aya MOUGHIT\\ & Maha SABBAR\\ & Mehdi GHOULAM\\\hline
+Outil de gestion de projet & GitHub Projects\\\hline
+Espace de communication & Lien à compléter\\\hline
+Dépôt Git & https://github.com/gmed2b/studynova.git\\\hline
+Échéance annoncée & Décembre 2026\\\hline
+Version & Document de travail -- à relire en groupe\\\hline
+Date & 3 novembre 2026\\\hline
+\end{tabularx}
+\vfill\begin{center}\small Document de cadrage : les engagements définitifs seront validés par l'équipe.\end{center}
+\newpage\tableofcontents\newpage
+\section*{INTRODUCTION}\addcontentsline{toc}{section}{INTRODUCTION}
+Les étudiants disposent de cours, de PDF, d'outils de questions-réponses et d'agendas, mais ces ressources sont rarement reliées à un suivi continu des apprentissages. Après un quiz, la difficulté est de décider quelles notions retravailler, quand le faire et comment réagir à une séance manquée.
+
+StudyNova propose un espace de révision qui relie \textbf{documents, évaluations, résultats, recommandations et calendrier}. L'intelligence artificielle assiste la production de contenus pédagogiques ; les décisions de suivi reposent sur des données explicites (scores, notions, échéances et disponibilités). Le projet vise une application accessible sur ordinateur et smartphone.
+
+Ce cahier des charges reprend la logique de présentation de l'exemple de la promotion précédente : contexte, comparaison des solutions, cibles, fonctionnalités détaillées, schémas, contraintes et organisation. Il distingue \textbf{besoins exprimés}, \textbf{propositions de conception} et \textbf{points à valider}.
+
+\section{CONTEXTE DU PROJET}
+\subsection{Présentation de l'équipe}
+Le projet est porté par cinq étudiants : Mohammed BELRHALI, Thomas FURFARO, Aya MOUGHIT et Maha SABBAR, en Master 1 Développement Full Stack, ainsi que Mehdi GHOULAM, en Master 1 Data Engineer. La répartition précise des responsabilités sera décidée collectivement. Chaque membre devra contribuer au code, à la documentation et aux tests.
+\subsection{Problématique}
+Les étudiants peuvent obtenir des résumés et des questions, sans disposer d'une continuité entre l'entraînement et la planification. Une bonne application doit répondre à quatre questions : \emph{qu'ai-je compris ? quelles sont mes lacunes ? que dois-je réviser ensuite ? comment adapter mon programme si mes contraintes changent ?}
+\subsection{Objectifs mesurables proposés}
+\begin{itemize}
+\item Permettre à un étudiant de créer des matières, importer un PDF, une note de cours, une photo et produire un quiz sur lequel il peut se tester.
+\item Conserver chaque tentative et visualiser la progression par matière et par notion.
+\item Générer un planning sans conflit, tenant compte des disponibilités et dates d'examens, et pouvant être relié au calendrier de cours de l'étudiant.
+\item Recalculer les priorités après un quiz faible ou une séance non effectuée.
+\item Proposer un examen blanc chronométré et un bilan détaillé.
+\item Garantir une expérience responsive sur smartphone et ordinateur.
+\end{itemize}
+\subsection{Publics cibles et acteurs}
+\textbf{Étudiant} : acteur principal, gère ses cours, ses quiz et son planning. \\\textbf{Administrateur technique} : assure la modération et la maintenance, sans accès libre aux documents privés. Un espace enseignant n'est pas retenu dans cette première version.
+\subsection{Applications concurrentes ou voisines}
+\textbf{NotebookLM} est le concurrent de référence cité par l'enseignant. C'est un assistant de travail sur sources documentaires, proposant des interactions avec les documents et des supports d'étude. \textbf{StudyNova ne revendique donc pas comme innovation le simple résumé ou la génération de quiz.} Sa différenciation recherchée est le suivi longitudinal, la planification et la replanification en fonction des résultats.
+
+D'autres outils de révision, tels que Quizlet et Knowt, sont des points de comparaison possibles. Le tableau suivant présente le \emph{positionnement à démontrer}, et non une affirmation exhaustive sur l'absence de fonctions chez les concurrents. Les offres et fonctionnalités évoluent ; une vérification datée et des captures sont à ajouter avant toute affirmation catégorique.
+\begin{table}[H]\centering\small\begin{tabularx}{\textwidth}{|p{3.2cm}|X|X|}\hline
+\textbf{Critère} & \textbf{NotebookLM / outils voisins} & \textbf{Positionnement recherché de StudyNova}\\\hline
+Travail sur documents & Fonction de référence déjà présente dans cette catégorie & Import de cours et traçabilité des questions vers les sources\\\hline
+Quiz et aide à l'étude & Déjà proposés par plusieurs outils & Historique des tentatives et mesure des lacunes par notion\\\hline
+Calendrier de révision & Fonctionnement précis à vérifier selon l'outil et sa version & Séances générées selon examens, disponibilités et maîtrise\\\hline
+Après une séance manquée & Comparaison à documenter & Replanification avec justification et absence de chevauchement\\\hline
+Adaptation continue & Comparaison à documenter & Boucle résultats $\rightarrow$ priorités $\rightarrow$ exercices $\rightarrow$ planning\\\hline
+\end{tabularx}\caption{Comparaison fonctionnelle à consolider par une veille datée.}\end{table}
+\noindent\textbf{Argument à présenter au professeur :} « Notre valeur ajoutée n'est pas la génération de contenu seule, mais l'orchestration d'un parcours de révision individualisé, explicable et réajusté à partir des performances. »
+
+
+\section{BESOINS FONCTIONNELS}
+\subsection{Description des fonctionnalités essentielles}
+Nous avons retenu sept fonctionnalités pour la première version. Pour chacune, nous expliquons ce que l'étudiant peut faire, puis nous décrivons un scénario concret. Les diagrammes présentent les interactions entre l'utilisateur et l'application ; ils ne décrivent pas les écrans ni les classes techniques.
+
+\newcommand{\fonction}[5]{\subsection{#1 -- #2}\noindent\textbf{Description :} #3\par\medskip\noindent\textbf{Scénario d'utilisation :} #4\par\medskip\noindent\textbf{Cas particuliers et règles :} #5\par\medskip}
+
+\fonction{01}{Gestion du compte étudiant}{L'utilisateur peut créer un compte, se connecter et accéder à son espace personnel. Chaque étudiant dispose de ses propres cours, résultats et dates d'examens.}{Un nouvel étudiant arrive sur StudyNova et choisit de s'inscrire. Il renseigne son adresse mail et son mot de passe. Après validation, il accède à son tableau de bord. Lors d'une prochaine visite, il se connecte pour retrouver ses documents et ses résultats. Il peut aussi modifier les informations de son profil ou se déconnecter. Une connexion par passkey sera disponible afin de se conformer aux nouvelles normes de sécurité.}{Si l'adresse est déjà utilisée, l'application affiche un message. Un utilisateur non connecté ne peut pas consulter les cours privés d'un autre. Les mots de passe ne sont jamais enregistrés en clair.}
+
+\fonction{02}{Gestion des matières et des cours}{L'étudiant peut créer des matières, ajouter ses supports de cours en PDF, notes de cours, ou même une photo et retrouver ses documents au même endroit.}{Après connexion, l'étudiant ouvre « Mes matières » et crée une matière appelée « Bases de données ». Il sélectionne cette matière, puis clique sur « Ajouter un cours ». Il choisit un fichier PDF sur son ordinateur. Le système vérifie le fichier et l'enregistre dans la bonne matière. L'étudiant retrouve ensuite son document dans la liste et peut l'ouvrir ou le supprimer.\\\textbf{Scénario alternatif :} L'étudiant peut à tout moment et depuis n'importe quelle page, ajouter un document depuis un bouton d'action visible dans la barre de navigation.}{Dans la première version, nous acceptons les PDF, Word et des photos. Si le fichier est illisible ou n'est pas dans un format accepté, un message explique le problème. Un cours reste privé et appartient à l'étudiant qui l'a ajouté.}
+
+\fonction{03}{Génération et passage de quiz}{À partir d'un cours importé, StudyNova propose un questionnaire à choix multiples pour aider l'étudiant à vérifier ses connaissances. L'IA sert à préparer les questions ; la correction repose sur les réponses enregistrées.}{L'étudiant sélectionne un cours de bases de données et clique sur « Générer un quiz ». L'application récupère le texte du document et demande au service d'IA de proposer des questions. Une fois le quiz prêt, l'étudiant répond aux QCM et valide ses réponses. Il obtient sa note et peut consulter les bonnes réponses, avec une explication lorsque celle-ci est disponible.}{Si le document ne contient pas assez de texte ou si le service d'IA ne répond pas, le quiz n'est pas créé et l'étudiant peut réessayer. Les questions générées peuvent contenir des erreurs : le cours d'origine reste consultable.}
+
+\fonction{04}{Historique des résultats et tableau de bord}{L'application conserve les tentatives de quiz et permet à l'étudiant de voir son évolution dans chaque matière.}{Après plusieurs quiz, l'étudiant ouvre « Mes résultats ». Il voit les dates de ses tentatives, les scores obtenus et les matières concernées. En sélectionnant une matière, il peut comparer ses dernières notes et identifier les notions sur lesquelles il progresse ou rencontre encore des difficultés.}{Une nouvelle tentative ne remplace jamais l'ancienne. Les statistiques sont calculées uniquement à partir des résultats réellement enregistrés. Si l'étudiant n'a pas encore passé de quiz, le tableau de bord affiche un état vide compréhensible.}
+
+\fonction{05}{Détection des lacunes et recommandations}{StudyNova analyse les erreurs faites aux quiz afin de repérer les notions qui méritent d'être retravaillées. Il propose ensuite des révisions ciblées.}{Un étudiant passe plusieurs quiz de SQL et se trompe souvent sur les jointures. Comme les questions sont associées à cette notion, l'application calcule son taux de bonnes réponses. Dans son tableau de bord, l'étudiant voit que les jointures sont à revoir en priorité. StudyNova lui suggère de relire le cours concerné et de refaire un quiz sur ce sujet.}{Nous commencerons avec des règles simples, par exemple le pourcentage de bonnes réponses par notion. Une notion ayant trop peu de réponses ne doit pas être présentée comme définitivement maîtrisée ou non maîtrisée. Les recommandations doivent pouvoir être expliquées.}
+
+\fonction{06}{Planning de révision personnalisé}{L'étudiant renseigne ses examens et ses disponibilités. StudyNova propose des séances de travail en tenant compte des matières et des difficultés repérées.}{L'étudiant ajoute un examen de bases de données prévu le 15 décembre. Il indique qu'il peut réviser les lundis et mercredis en soirée. L'application propose des séances avant l'examen et accorde plus de place aux notions où ses résultats sont faibles. L'étudiant consulte son calendrier, puis marque une séance comme terminée lorsqu'il l'a effectuée.}{Deux séances ne doivent pas être prévues au même moment. Le planning doit respecter les créneaux renseignés. Si l'étudiant manque une séance, une proposition de nouveau créneau pourra être faite ; cette replanification est une extension à confirmer selon l'avancement.}
+
+\fonction{07}{Simulation d'examens blancs}{L'étudiant peut s'entraîner avec un questionnaire chronométré, comme lors d'un contrôle, puis obtenir une note et un bilan.}{Quelques jours avant son examen, l'étudiant ouvre la matière « Bases de données » et choisit « Examen blanc ». Il lance une session de trente minutes. Le chronomètre démarre et il répond aux questions disponibles. Lorsqu'il termine, ou lorsque le temps est écoulé, l'application clôture la session, calcule sa note et affiche les réponses incorrectes ainsi que les notions à revoir.}{La durée doit être visible pendant l'épreuve. Les réponses et le résultat sont conservés. Le comportement en cas de fermeture du navigateur devra être précisé pendant la conception technique.}
+
+\subsection{Fonctions envisagées pour la suite}
+Nous avons également discuté de la répétition espacée, de la replanification automatique, du partage de quiz entre étudiants et des objectifs hebdomadaires. Ces idées nous intéressent, mais nous préférons d'abord obtenir un parcours complet qui fonctionne : importer un cours, passer un quiz, consulter ses lacunes et organiser ses révisions. Les fonctions supplémentaires seront étudiées selon le temps restant.
+
+\section{DIAGRAMMES DE CAS D'UTILISATION}
+\subsection{Vue générale}
+Le diagramme suivant montre les actions principales de l'étudiant dans StudyNova. L'acteur est placé en dehors de la frontière de l'application. Les ovales correspondent à des objectifs utilisateur et non à des pages de l'interface.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,uc/.style={draw,ellipse,align=center,minimum width=4.1cm,minimum height=.85cm},scale=.91,transform shape]
+\node[draw,align=center] (a) at (-4.1,0) {Étudiant};
+\draw (-3.2,-5.5) rectangle (3.6,5.6);
+\node[anchor=west,font=\bfseries] at (-3.0,5.25) {StudyNova};
+\node[uc] (u1) at (0,4.2) {Gérer son compte};
+\node[uc] (u2) at (0,2.8) {Gérer ses matières\\et ses cours};
+\node[uc] (u3) at (0,1.4) {Passer un quiz};
+\node[uc] (u4) at (0,0) {Consulter sa progression};
+\node[uc] (u5) at (0,-1.4) {Consulter ses lacunes};
+\node[uc] (u6) at (0,-2.8) {Organiser ses révisions};
+\node[uc] (u7) at (0,-4.2) {Passer un examen blanc};
+\foreach \n in {u1,u2,u3,u4,u5,u6,u7} {\draw (a.east) -- (\n.west);}
+\end{tikzpicture}
+\caption{Cas d'utilisation principaux -- acteur étudiant.}
+\end{figure}
+
+\subsection{Détail : génération et passage d'un quiz}
+Ce diagramme distingue les objectifs de l'étudiant des opérations obligatoires du système. Pour passer un quiz issu d'un document, il faut d'abord qu'un cours soit disponible. L'enregistrement du résultat est une étape obligatoire de la validation d'une tentative.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,uc/.style={draw,ellipse,align=center,minimum width=3.5cm,minimum height=.9cm},>=Latex]
+\node[draw] (a) at (-3.8,0) {Étudiant};
+\draw (-2.65,-3.2) rectangle (7.5,3.4);
+\node[anchor=west,font=\bfseries] at (-2.4,3.05) {StudyNova -- Quiz};
+\node[uc] (c) at (0,1.7) {Choisir un cours};
+\node[uc] (g) at (0,0) {Générer un quiz};
+\node[uc] (p) at (0,-1.7) {Passer un quiz};
+\node[uc] (r) at (5.3,-1.7) {Enregistrer\\le résultat};
+\draw (a) -- (c);\draw (a) -- (g);\draw (a) -- (p);
+\draw[dashed,->] (p) -- node[above,font=\scriptsize] {$\ll$include$\gg$} (r);
+\end{tikzpicture}
+\caption{Cas d'utilisation du module quiz.}
+\end{figure}
+
+\subsection{Détail : organisation des révisions}
+L'étudiant renseigne ses examens et ses disponibilités, puis demande un planning. La consultation des lacunes est une aide à la priorisation : elle n'empêche pas de générer un premier planning si aucun quiz n'a encore été passé.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,uc/.style={draw,ellipse,align=center,minimum width=4cm,minimum height=.9cm}]
+\node[draw] (a) at (-3.7,0) {Étudiant};
+\draw (-2.55,-3.4) rectangle (5.9,3.8);
+\node[anchor=west,font=\bfseries] at (-2.3,3.4) {StudyNova -- Révisions};
+\node[uc] (e) at (1.6,2.25) {Ajouter une date d'examen};
+\node[uc] (d) at (1.6,.75) {Définir ses disponibilités};
+\node[uc] (p) at (1.6,-.75) {Générer un planning};
+\node[uc] (v) at (1.6,-2.25) {Valider une séance};
+\foreach \n in {e,d,p,v} {\draw (a.east) -- (\n.west);}
+\end{tikzpicture}
+\caption{Cas d'utilisation du module planning.}
+\end{figure}
+
+\section{USER STORIES ET RÈGLES DE FONCTIONNEMENT}
+\subsection{User stories principales}
+\begin{enumerate}[leftmargin=*]
+\item En tant qu'étudiant, je veux ajouter une matière et y déposer mes cours afin de retrouver mes documents au même endroit.
+\item En tant qu'étudiant, je veux générer un quiz à partir d'un cours afin de vérifier ce que j'ai compris.
+\item En tant qu'étudiant, je veux consulter mes erreurs après un quiz afin de savoir quelles notions retravailler.
+\item En tant qu'étudiant, je veux conserver mes anciennes notes afin de voir si je progresse.
+\item En tant qu'étudiant, je veux renseigner mes examens et mes disponibilités afin d'obtenir un planning adapté.
+\item En tant qu'étudiant, je veux passer un examen blanc chronométré afin de m'entraîner avant l'épreuve.
+\end{enumerate}
+\subsection{Règles à respecter}
+\begin{itemize}
+\item Un étudiant ne peut consulter que ses documents et ses résultats.
+\item Un quiz est associé à un cours ; chaque question doit, si possible, être liée à une notion.
+\item Chaque tentative terminée garde sa date, ses réponses et son score.
+\item Les lacunes sont déduites des réponses enregistrées et non d'une simple impression formulée par l'IA.
+\item Une séance de révision ne peut pas être placée en dehors des disponibilités renseignées.
+\item L'IA peut se tromper : les questions et les corrections doivent pouvoir être vérifiées à partir du cours.
+\end{itemize}
+
+\section{MAQUETTES ET ARBORESCENCE}
+Les maquettes définitives seront réalisées par le groupe. Pour le moment, nous retenons les écrans suivants : connexion et inscription, tableau de bord, matières, détail d'un cours, quiz, résultats, lacunes, calendrier et profil. L'interface sera adaptée aux écrans d'ordinateur et de téléphone. Une application mobile native n'est pas prévue dans cette première version.
+
+\section{DOCUMENTATION TECHNIQUE}
+\subsection{Architecture proposée}
+L'application suivra une architecture client--serveur. Le frontend envoie des requêtes HTTP à une API REST. Le backend vérifie les droits d'accès, traite les documents, enregistre les résultats et appelle un service d'IA pour préparer les quiz. Les fichiers importés (PDF, Word, photos) sont stockés séparément des informations conservées dans la base de données.
+\subsection{Technologies envisagées}
+\begin{center}\begin{tabularx}{\textwidth}{|p{3.1cm}|X|}\hline
+Interface & React avec TypeScript \\\hline
+Backend & Laravel (PHP) proposé ; Symfony reste une alternative à discuter \\\hline
+Base de données & PostgreSQL + pgVector (base vectorielle) \\\hline
+Intelligence artificielle & Azure OpenAI ou bien GitHub Models ; API directe sinon. \\\hline
+Collaboration & Git et GitHub \\\hline
+Déploiement & Azure Student pour l'environnement PHP et la base de données ; Render \& Neon sont une alternative gratuite intéressante aussi. \\\hline
+\end{tabularx}\end{center}
+Le choix Laravel/Symfony et le service d'IA ne sont pas encore arrêtés. L'équipe devra les comparer selon ses compétences, les coûts et les contraintes techniques.
+\subsection{Première proposition de diagramme de classes}
+Le diagramme ci-dessous présente les principales entités métier. Il sera précisé lors de la conception de la base de données.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\scriptsize,
+  cls/.style={draw,rectangle,align=left,text width=2.6cm,minimum height=2cm,inner sep=4pt}]
+% Ligne du haut
+\node[cls] (ex) at (0,3)   {\textbf{Examen}\\id\\matiereId\\date};
+\node[cls] (s)  at (9,3)   {\textbf{SeanceRevision}\\id\\dateDebut\\statut\\matiereId};
+% Ligne du milieu
+\node[cls] (u)  at (0,0)   {\textbf{Utilisateur}\\id\\email\\motDePasseHash};
+\node[cls] (m)  at (4.5,0) {\textbf{Matiere}\\id\\nom\\utilisateurId};
+\node[cls] (d)  at (9,0)   {\textbf{Document}\\id\\nom\\chemin\\matiereId};
+% Ligne du bas
+\node[cls] (t)  at (0,-3)  {\textbf{Tentative}\\id\\utilisateurId\\quizId\\score};
+\node[cls] (qu) at (4.5,-3){\textbf{Question}\\id\\quizId\\enonce\\notion\\bonneReponse};
+\node[cls] (q)  at (9,-3)  {\textbf{Quiz}\\id\\documentId\\dateCreation};
+% Associations
+\draw (u) -- node[above]{1 à N} (m);
+\draw (m) -- node[above]{1 à N} (d);
+\draw (d) -- node[right]{1 à N} (q);
+\draw (q) -- node[above]{1 à N} (qu);
+\draw (u) -- node[right]{1 à N} (t);
+\draw (m.120) |- node[pos=.75,above]{1 à N} (ex.east);
+\draw (m.60)  |- node[pos=.75,above]{1 à N} (s.west);
+\draw (t.south) -- ++(0,-.5) -| node[pos=.25,below]{1 à N} (q.south);
+\end{tikzpicture}
+\caption{Première proposition de classes métier, associations à préciser.}
+\end{figure}
+
+\subsection{Données à conserver}
+La base devra notamment contenir les utilisateurs, matières, documents, quiz, questions, tentatives, réponses, examens et séances de révision. Les réponses individuelles doivent être stockées séparément des questions pour permettre l'historique et le calcul des lacunes.
+
+\section{CONTRAINTES TECHNIQUES ET BESOINS NON FONCTIONNELS}
+\subsection{Contraintes techniques}
+\begin{itemize}
+\item Le frontend et le backend communiquent par une API.
+\item Les données doivent être conservées dans une base relationnelle.
+\item Les fichiers importés doivent être contrôlés (format, taille, lisibilité) avant traitement.
+\item Le service d'IA peut être indisponible ou limité en nombre de requêtes ; l'application doit gérer ces situations.
+\item Le code sera versionné dans un dépôt commun et documenté pour permettre une installation locale.
+\end{itemize}
+\subsection{Ergonomie, sécurité et confidentialité}
+L'application devra rester simple à utiliser sur ordinateur et téléphone. Les mots de passe seront hachés et les accès aux ressources vérifiés côté serveur. Les documents et résultats sont privés. L'étudiant doit pouvoir demander la suppression de ses données selon les modalités définies par l'équipe. Les tests utiliseront des documents autorisés et éviteront les données personnelles inutiles.
+
+\section{ORGANISATION ET LIVRABLES}
+Le groupe est composé de Mohammed BELRHALI, Thomas FURFARO, Aya MOUGHIT, Maha SABBAR et Mehdi GHOULAM. Le suivi des tâches se fait sur GitHub Projects et le code est versionné sur le dépôt GitHub indiqué en page de garde. La répartition des tâches sera complétée après décision commune. Les étapes prévues sont la validation des besoins, la conception des diagrammes et de la base, le développement des modules, les tests puis la préparation de la démonstration. L'échéance communiquée est décembre 2026.
+
+\section*{CONCLUSION}\addcontentsline{toc}{section}{CONCLUSION}
+StudyNova doit aider l'étudiant à passer de la lecture de ses cours à une révision organisée. Notre priorité est de relier les documents, les quiz, les résultats et le planning. Nous souhaitons d'abord développer un parcours simple et complet avant d'ajouter des fonctionnalités plus avancées. Les choix techniques et les diagrammes seront affinés au fur et à mesure du projet et des échanges avec l'enseignant.
+\end{document}

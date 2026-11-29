@@ -1,0 +1,35 @@
+@startuml
+
+title StudyNova - Génération et réalisation des quiz
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #BFE3FF
+  BorderColor #1976D2
+}
+skinparam linetype ortho
+
+actor "Étudiant" as etudiant
+
+rectangle "StudyNova" as studynova {
+  usecase "Générer un quiz" as genererQuiz
+  usecase "Configurer un quiz" as configurerQuiz
+  usecase "Passer un quiz" as passerQuiz
+  usecase "Consulter la correction\net son score" as consulterCorrectionScore
+}
+
+actor "IA" as ia
+etudiant -[hidden]right- studynova
+genererQuiz -[hidden]right- ia
+configurerQuiz -[hidden]right- ia
+passerQuiz -[hidden]right- ia
+consulterCorrectionScore -[hidden]right- ia
+
+etudiant --> genererQuiz
+etudiant --> configurerQuiz
+etudiant --> passerQuiz
+etudiant --> consulterCorrectionScore
+ia -left-> genererQuiz
+
+@enduml

@@ -1,0 +1,67 @@
+# StudyNova
+
+**Plateforme intelligente de révision et de suivi des apprentissages**
+Projet universitaire — Master 1 Informatique · échéance : décembre 2026
+
+StudyNova relie **documents, évaluations, résultats, recommandations et calendrier** : l'étudiant importe ses cours, génère des quiz, suit sa progression par notion et obtient un planning de révision qui s'ajuste à ses résultats.
+
+## Équipe
+
+- Mohammed BELRHALI
+- Thomas FURFARO
+- Aya MOUGHIT
+- Maha SABBAR
+- Mehdi GHOULAM
+
+## État du projet
+
+Phase de **cadrage / conception** : le code n'est pas encore commencé. Les cas d'utilisation sont en cours de reprise.
+
+## Arborescence
+
+```
+studynova/
+├── docs/
+│   ├── cahier-des-charges/
+│   │   └── main.tex            # Cahier des charges (source LaTeX)
+│   ├── fonctionnalites.md      # Fonctionnalités F01–F08 expliquées + cas d'utilisation
+│   ├── data-ia/README.md       # Volet data & IA : notions, pistes, feuille de route
+│   ├── maquette/               # Maquette (studynova.fig) + aperçu PNG
+│   └── use-cases/
+│       ├── README.md           # Modèle : acteurs, liste des cas, exigences transverses, diagramme
+│       ├── fiches.md           # Fiches textuelles des cas (gabarit Cockburn)
+│       ├── methode.md          # Règles et état de l'art, avec sources
+│       ├── excalidraw/         # Source du diagramme (.excalidraw)
+│       ├── images/             # Exports PNG (écrits par l'éditeur local)
+│       └── archive-plantuml/   # Ancienne version PlantUML (non maintenue)
+├── tools/excalidraw/           # Éditeur Excalidraw local (Vite + React)
+├── Makefile                    # make pdf / make diagrammes / make clean
+└── README.md
+```
+
+## Documentation
+
+```bash
+make pdf
+```
+
+Compile le cahier des charges dans `docs/cahier-des-charges/build/main.pdf` (nécessite une distribution TeX avec `latexmk`).
+
+```bash
+make diagrammes
+```
+
+Ouvre l'éditeur Excalidraw local sur <http://127.0.0.1:5180> (installe ses dépendances la première fois). Chaque enregistrement (⌘S) réécrit le `.excalidraw` et son export PNG dans `docs/use-cases/`.
+
+## Stack envisagée (non arrêtée)
+
+| Couche | Choix proposé |
+|---|---|
+| Frontend | React + TypeScript |
+| Backend | Laravel (alternative : Symfony) |
+| Base de données | PostgreSQL + pgvector |
+| IA | Azure OpenAI / GitHub Models / API directe |
+| Déploiement | Azure Student (alternative : Render + Neon) |
+| Gestion de projet | GitHub Projects |
+
+Dépôt : <https://github.com/gmed2b/studynova>

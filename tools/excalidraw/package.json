@@ -1,0 +1,19 @@
+{
+  "name": "studynova-diagrams",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Éditeur local Excalidraw pour les diagrammes de StudyNova (docs/use-cases)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite"
+  },
+  "dependencies": {
+    "@excalidraw/excalidraw": "0.18.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.1.2",
+    "vite": "8.3.5"
+  }
+}

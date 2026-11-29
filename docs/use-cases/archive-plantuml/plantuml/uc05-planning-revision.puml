@@ -1,0 +1,30 @@
+@startuml
+
+title StudyNova - Planning de révision
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #BFE3FF
+  BorderColor #1976D2
+}
+
+actor "Étudiant" as etudiant
+
+rectangle "StudyNova" {
+  usecase "Définir ses disponibilités" as definirDisponibilites
+  usecase "Générer un planning" as genererPlanning
+  usecase "Consulter le planning" as consulterPlanning
+  usecase "Valider une séance" as validerSeance
+  usecase "Enregistrer un examen" as enregistrerExamen
+  usecase "Replanifier automatiquement" as replanifierAutomatiquement
+}
+
+etudiant --> definirDisponibilites
+etudiant --> genererPlanning
+etudiant --> consulterPlanning
+etudiant --> validerSeance
+etudiant --> enregistrerExamen
+etudiant --> replanifierAutomatiquement
+
+@enduml

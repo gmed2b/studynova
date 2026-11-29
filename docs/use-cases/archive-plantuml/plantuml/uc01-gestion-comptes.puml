@@ -1,0 +1,30 @@
+@startuml
+
+title StudyNova - Gestion des comptes
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #BFE3FF
+  BorderColor #1976D2
+}
+
+actor "Utilisateur" as utilisateur
+
+rectangle "StudyNova" {
+  usecase "Créer un compte" as creerCompte
+  usecase "Se connecter" as seConnecter
+  usecase "Se déconnecter" as seDeconnecter
+  usecase "Consulter son profil" as consulterProfil
+  usecase "Modifier son profil" as modifierProfil
+  usecase "Réinitialiser son mot de passe" as resetMotDePasse
+}
+
+utilisateur --> creerCompte
+utilisateur --> seConnecter
+utilisateur --> seDeconnecter
+utilisateur --> consulterProfil
+utilisateur --> modifierProfil
+utilisateur --> resetMotDePasse
+
+@enduml
