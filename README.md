@@ -12,6 +12,7 @@ StudyNova relie **documents, évaluations, résultats, recommandations et calend
 - Aya MOUGHIT
 - Maha SABBAR
 - Mehdi GHOULAM
+- Zakaria BOUNOU
 
 ## État du projet
 
@@ -23,10 +24,11 @@ Phase de **cadrage / conception** : le code n'est pas encore commencé. Les cas 
 studynova/
 ├── docs/
 │   ├── cahier-des-charges/
-│   │   └── main.tex            # Cahier des charges (source LaTeX)
+│   │   ├── main.tex            # Cahier des charges (source LaTeX, version Overleaf)
+│   │   └── figures/            # Cas d'utilisation, UML, séquences, MCD
 │   ├── fonctionnalites.md      # Fonctionnalités F01–F08 expliquées + cas d'utilisation
 │   ├── data-ia/README.md       # Volet data & IA : notions, pistes, feuille de route
-│   ├── maquette/               # Maquette (studynova.fig) + aperçu PNG
+│   ├── maquette/               # Maquette Figma du groupe : écrans PDF, aperçu, ancienne version
 │   └── use-cases/
 │       ├── README.md           # Modèle : acteurs, liste des cas, exigences transverses, diagramme
 │       ├── fiches.md           # Fiches textuelles des cas (gabarit Cockburn)

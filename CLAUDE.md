@@ -1,6 +1,6 @@
 # StudyNova — consignes pour Claude
 
-Projet de Master 1 Informatique (groupe de 5). Plateforme de révision : documents → quiz → résultats → lacunes → planning.
+Projet de Master 1 Informatique (groupe de 6). Plateforme de révision : documents → quiz → résultats → lacunes → planning.
 
 ## Langue
 Tout en français (docs, commentaires, messages de commit). Identifiants de code en anglais une fois le code commencé.
