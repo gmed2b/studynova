@@ -115,34 +115,30 @@ Ce que FSRS apporte ensuite à l'application, et que la maquette prévoit déjà
 
 ## 4. Est-ce faisable avec notre stack ?
 
-| Brique | Stack actuelle (Laravel + PostgreSQL + pgvector) | Commentaire |
-|---|---|---|
-| Stockage des vecteurs et KNN | ✅ pgvector (déjà dans le CDC) | client PHP : `pgvector/pgvector-php` |
-| Embeddings et LLM | ✅ appels HTTP (Azure OpenAI / GitHub Models) | faisable en PHP comme en Python |
-| Extraction PDF / Word | ✅ possible en PHP | plus simple et plus robuste en Python |
-| OCR des photos | ⚠️ Tesseract ou LLM « vision » | prévoir en V2 |
-| FSRS (scheduler) | ✅ `ts-fsrs` (TypeScript, gère FSRS-7) ou binding PHP `fsrs-rs-php` | version FSRS du binding PHP non vérifiée |
-| Optimisation FSRS, analyses, notebooks | ⚠️ peu adapté à PHP | **Python** (`py-fsrs`, `fsrs-rs-python`, pandas) |
+Oui. Le backend est en **Python (FastAPI + SQLAlchemy + Alembic)**, donc tout le volet data et IA vit dans le même langage que l'API. Il n'y a pas de service séparé à déployer.
 
-Proposition d'architecture, à discuter avec l'équipe : **un petit service Python (FastAPI) dédié au volet data**, qui partage la même base PostgreSQL.
+| Brique | Stack actuelle (FastAPI + PostgreSQL + pgvector) | Commentaire |
+|---|---|---|
+| Stockage des vecteurs et KNN | ✅ pgvector | type `Vector` avec le paquet `pgvector` pour SQLAlchemy ; nouvelle migration Alembic pour l'extension |
+| Embeddings et LLM | ✅ appels HTTP depuis l'API | SDK Python du fournisseur choisi |
+| Extraction PDF / Word | ✅ `pymupdf`, `python-docx` | le CDC limite la V1 aux PDF texte de 15 Mo |
+| OCR des photos | ⚠️ Tesseract ou LLM « vision » | hors V1 (CDC) |
+| FSRS (scheduler et optimiseur) | ✅ `py-fsrs`, `fsrs-rs-python` | même code pour l'API et les notebooks |
+| Analyses, notebooks | ✅ pandas, Jupyter | branchés sur la même base |
+
+Organisation proposée : un module par brique **dans l'API**, appelé par les routes concernées.
 
 ```
-React ──► Laravel (API métier, auth, droits)
-               │  HTTP interne / file de jobs
-               ▼
-          Service data (Python / FastAPI)
-           ├─ ingestion : extraction → chunks → embeddings
-           ├─ génération de quiz (RAG)
-           └─ mémoire : FSRS par notion → priorités
-               │
-               ▼
+React ──► API FastAPI (auth, droits, routes métier)
+             ├─ ingestion : extraction → passages → embeddings
+             ├─ génération de quiz et d'examens blancs (RAG)
+             └─ maîtrise : taux pondéré (V1), puis FSRS par notion → priorités du planning
+             │
+             ▼
           PostgreSQL + pgvector (une seule base)
 ```
 
-- **Pour** : une frontière claire (tu possèdes ce service) et l'écosystème data de Python.
-- **Contre** : un service de plus à déployer.
-
-L'alternative « tout en Laravel » reste possible si l'équipe préfère rester simple. Tu garderais alors Python pour les notebooks d'étude et d'évaluation.
+Point d'attention : la génération par IA prend plusieurs secondes. Elle doit tourner en tâche de fond (`BackgroundTasks` de FastAPI au départ, une vraie file de tâches si besoin), avec un statut que le frontend interroge, pour ne pas bloquer la requête.
 
 ## 5. Données à concevoir (ta contribution au modèle de données)
 

@@ -5,9 +5,9 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 // Les diagrammes vivent dans le dépôt, pas dans l'outil.
-const USE_CASES = fileURLToPath(new URL("../../docs/use-cases", import.meta.url));
-const DIAGRAMS = path.join(USE_CASES, "excalidraw");
-const IMAGES = path.join(USE_CASES, "images");
+const ROOT = fileURLToPath(new URL("../../docs/diagrammes", import.meta.url));
+const DIAGRAMS = path.join(ROOT, "excalidraw");
+const IMAGES = path.join(ROOT, "images");
 const VALID_NAME = /^[a-z0-9-]+$/;
 
 const readBody = (req) =>

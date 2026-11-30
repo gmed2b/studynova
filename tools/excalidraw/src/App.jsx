@@ -93,7 +93,7 @@ export default function App() {
             Enregistrer (⌘S)
           </button>
           <p className="status">{status}</p>
-          <p className="hint">Fichiers : docs/use-cases/excalidraw/ et docs/use-cases/images/</p>
+          <p className="hint">Fichiers : docs/diagrammes/excalidraw/ et docs/diagrammes/images/</p>
         </div>
       </aside>
       <main className="editor">
