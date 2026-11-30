@@ -31,15 +31,14 @@ studynova/
 │   ├── fonctionnalites.md      # Fonctionnalités F01–F08 expliquées + cas d'utilisation
 │   ├── data-ia/README.md       # Volet data & IA : notions, pistes, feuille de route
 │   ├── maquette/               # Maquette Figma du groupe : écrans PDF, aperçu, ancienne version
+│   ├── diagrammes/             # Sources Excalidraw et exports PNG de tous les schémas
 │   └── use-cases/
 │       ├── README.md           # Modèle : acteurs, liste des cas, exigences transverses, diagramme
 │       ├── fiches.md           # Fiches textuelles des cas (gabarit Cockburn)
 │       ├── methode.md          # Règles et état de l'art, avec sources
-│       ├── excalidraw/         # Source du diagramme (.excalidraw)
-│       ├── images/             # Exports PNG (écrits par l'éditeur local)
 │       └── archive-plantuml/   # Ancienne version PlantUML (non maintenue)
 ├── tools/excalidraw/           # Éditeur Excalidraw local (Vite + React)
-├── Makefile                    # make pdf / make diagrammes / make clean
+├── Makefile                    # make pdf / make figures / make diagrammes / make clean
 └── README.md
 ```
 
@@ -55,7 +54,7 @@ Compile le cahier des charges dans `docs/cahier-des-charges/build/main.pdf` (né
 make diagrammes
 ```
 
-Ouvre l'éditeur Excalidraw local sur <http://127.0.0.1:5180> (installe ses dépendances la première fois). Chaque enregistrement (⌘S) réécrit le `.excalidraw` et son export PNG dans `docs/use-cases/`.
+Ouvre l'éditeur Excalidraw local sur <http://127.0.0.1:5180> (installe ses dépendances la première fois). Chaque enregistrement (⌘S) réécrit le `.excalidraw` et son export PNG dans `docs/diagrammes/` ; `make pdf` les recopie dans le cahier des charges.
 
 ## Stack envisagée (non arrêtée)
 
