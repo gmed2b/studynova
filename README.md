@@ -16,12 +16,14 @@ StudyNova relie **documents, évaluations, résultats, recommandations et calend
 
 ## État du projet
 
-Phase de **cadrage / conception** : le code n'est pas encore commencé. Les cas d'utilisation sont en cours de reprise.
+La **base PostgreSQL** et les **classes SQLAlchemy** sont implémentées. Les couches API et métier ne sont pas encore développées.
 
 ## Arborescence
 
 ```
 studynova/
+├── api/                       # Classes SQLAlchemy, configuration et migrations Alembic
+├── database/                  # Schéma PostgreSQL, contraintes, triggers et tests SQL
 ├── docs/
 │   ├── cahier-des-charges/
 │   │   ├── main.tex            # Cahier des charges (source LaTeX, version Overleaf)
@@ -60,7 +62,7 @@ Ouvre l'éditeur Excalidraw local sur <http://127.0.0.1:5180> (installe ses dép
 | Couche | Choix proposé |
 |---|---|
 | Frontend | React + TypeScript |
-| Backend | Laravel (alternative : Symfony) |
+| Backend | FastAPI + SQLAlchemy |
 | Base de données | PostgreSQL + pgvector |
 | IA | Azure OpenAI / GitHub Models / API directe |
 | Déploiement | Azure Student (alternative : Render + Neon) |
