@@ -161,6 +161,26 @@ BEGIN
         NULL;
     END;
 
+    BEGIN
+        UPDATE assessments
+        SET status = 'archived', archived_at = now()
+        WHERE id = assessment_id;
+        DELETE FROM assessments WHERE id = assessment_id;
+        RAISE EXCEPTION 'Archived assessment deletion was accepted';
+    EXCEPTION WHEN raise_exception THEN
+        IF SQLERRM <> 'Published or archived assessments cannot be deleted' THEN RAISE; END IF;
+    END;
+
+    BEGIN
+        UPDATE assessments
+        SET status = 'archived', archived_at = now()
+        WHERE id = assessment_id;
+        UPDATE assessments SET status = 'draft' WHERE id = assessment_id;
+        RAISE EXCEPTION 'Archived assessment went back to draft';
+    EXCEPTION WHEN raise_exception THEN
+        IF SQLERRM <> 'Published or archived assessments cannot go back to draft' THEN RAISE; END IF;
+    END;
+
     DELETE FROM course_documents WHERE id = document_id;
     IF EXISTS (SELECT 1 FROM assessment_documents) THEN
         RAISE EXCEPTION 'Document cascade left an assessment link behind';
@@ -181,10 +201,23 @@ BEGIN
         RAISE EXCEPTION 'User cascade left subjects behind';
     END IF;
 
-    DELETE FROM users WHERE id = admin_id;
-    IF EXISTS (SELECT 1 FROM audit_actions) THEN
-        RAISE EXCEPTION 'Administrator cascade left audit actions behind';
+    IF NOT EXISTS (SELECT 1 FROM audit_actions WHERE target_id = student_id) THEN
+        RAISE EXCEPTION 'Student deletion removed the audit trail about them';
     END IF;
+
+    BEGIN
+        DELETE FROM users WHERE id = admin_id;
+        RAISE EXCEPTION 'Administrator deletion erased the audit trail';
+    EXCEPTION WHEN foreign_key_violation THEN
+        NULL;
+    END;
+
+    BEGIN
+        DELETE FROM audit_actions;
+        RAISE EXCEPTION 'Audit deletion was accepted';
+    EXCEPTION WHEN raise_exception THEN
+        IF SQLERRM <> 'Audit actions are append-only' THEN RAISE; END IF;
+    END;
 END;
 $$;
 

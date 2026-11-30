@@ -36,9 +36,7 @@ class Conversation(UuidPrimaryKeyMixin, TimestampMixin, Base):
     title: Mapped[str | None] = mapped_column(String(255))
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
-    __table_args__ = (
-        Index("conversations_user_updated_idx", user_id, text("updated_at DESC")),
-    )
+    __table_args__ = (Index("conversations_user_updated_idx", user_id, text("updated_at DESC")),)
 
     user: Mapped["User"] = relationship(back_populates="conversations")
     subject: Mapped["Subject"] = relationship()

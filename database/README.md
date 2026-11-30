@@ -31,4 +31,11 @@ sh scripts/validate-database.sh
 - `init/002_business_constraints.sql` : triggers et cohérence inter-tables.
 - `tests/001_schema_contract.sql` : création d'un parcours minimal et tests des contraintes critiques.
 
-Chaque évolution du schéma doit devenir une migration Alembic versionnée.
+Les deux scripts de `init/` sont figés : la baseline Alembic les exécute tels quels.
+Chaque évolution du schéma doit devenir une nouvelle migration Alembic versionnée.
+
+## Règles d'effacement
+
+- Supprimer un compte étudiant, une matière ou un document efface en cascade tout ce qui en dépend.
+- Une évaluation publiée ou archivée ne peut pas être supprimée directement ni repasser en brouillon : elle ne part qu'avec sa matière ou son compte, pour ne jamais perdre de tentatives.
+- Le journal d'audit est en ajout seul. Un compte admin qui a déjà agi ne se supprime pas : il se désactive (`is_active = false`).

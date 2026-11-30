@@ -1,5 +1,9 @@
 BEGIN;
 
+-- Fichier figé : la baseline Alembic 20261129_0001 l'exécute tel quel.
+-- Ne plus le modifier après le merge ; toute évolution du schéma passe par
+-- une nouvelle migration Alembic.
+
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
@@ -424,7 +428,7 @@ CREATE INDEX question_reports_status_created_idx ON question_reports (status, cr
 
 CREATE TABLE audit_actions (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    admin_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    admin_id uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
     action_type varchar(100) NOT NULL CHECK (length(btrim(action_type)) > 0),
     target_type varchar(100) NOT NULL CHECK (length(btrim(target_type)) > 0),
     target_id uuid NOT NULL,

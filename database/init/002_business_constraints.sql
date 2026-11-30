@@ -1,5 +1,9 @@
 BEGIN;
 
+-- Fichier figé : la baseline Alembic 20261129_0001 l'exécute tel quel.
+-- Ne plus le modifier après le merge ; toute évolution du schéma passe par
+-- une nouvelle migration Alembic.
+
 CREATE OR REPLACE FUNCTION set_updated_at()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
@@ -131,7 +135,9 @@ FOR EACH ROW EXECUTE FUNCTION enforce_question_concept_subject();
 CREATE OR REPLACE FUNCTION enforce_published_assessment_immutable()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-    IF OLD.status = 'published' THEN
+    -- Une évaluation archivée reste figée comme une évaluation publiée : sinon,
+    -- archiver puis supprimer (ou repasser en brouillon) emporterait ses tentatives.
+    IF OLD.status IN ('published', 'archived') THEN
         IF TG_OP = 'DELETE' THEN
             -- Une cascade RGPD depuis le compte, la matière ou une version parente
             -- doit pouvoir supprimer tout le graphe. Une suppression directe reste interdite.
@@ -145,10 +151,10 @@ BEGIN
                 ) THEN
                 RETURN OLD;
             END IF;
-            RAISE EXCEPTION 'Published assessments cannot be deleted';
+            RAISE EXCEPTION 'Published or archived assessments cannot be deleted';
         END IF;
         IF NEW.status NOT IN ('published', 'archived') THEN
-            RAISE EXCEPTION 'Published assessments can only be archived';
+            RAISE EXCEPTION 'Published or archived assessments cannot go back to draft';
         END IF;
         IF NEW.subject_id IS DISTINCT FROM OLD.subject_id
             OR NEW.type IS DISTINCT FROM OLD.type
@@ -537,13 +543,11 @@ BEGIN
 END;
 $$;
 
+-- Le journal d'audit ne disparaît jamais, même avec le compte de l'admin :
+-- admin_id est en RESTRICT, un compte admin qui a agi se désactive (is_active).
 CREATE OR REPLACE FUNCTION prevent_audit_mutation()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-    IF TG_OP = 'DELETE'
-        AND NOT EXISTS (SELECT 1 FROM users WHERE id = OLD.admin_id) THEN
-        RETURN OLD;
-    END IF;
     RAISE EXCEPTION 'Audit actions are append-only';
 END;
 $$;
