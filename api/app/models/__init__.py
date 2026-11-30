@@ -1,4 +1,4 @@
-from app.models.accounts import PersonalAccessToken, User
+from app.models.accounts import User
 from app.models.admin import AuditAction, QuestionReport
 from app.models.ai import AiGeneration
 from app.models.assessments import Assessment, Attempt, AttemptAnswer, Question, QuestionChoice
@@ -27,7 +27,6 @@ __all__ = [
     "CourseDocument",
     "Exam",
     "Message",
-    "PersonalAccessToken",
     "Question",
     "QuestionChoice",
     "QuestionReport",

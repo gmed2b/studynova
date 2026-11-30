@@ -9,16 +9,14 @@ BEGIN
     SELECT array_agg(expected.name ORDER BY expected.name)
     INTO missing_tables
     FROM (VALUES
-        ('users'), ('password_reset_tokens'), ('user_sessions'), ('personal_access_tokens'),
-        ('cache'), ('cache_locks'),
-        ('subjects'), ('course_documents'), ('source_passages'),
+        ('users'), ('subjects'), ('course_documents'), ('source_passages'),
         ('concepts'), ('concept_aliases'), ('ai_generations'), ('assessments'),
         ('assessment_documents'), ('questions'), ('question_sources'),
         ('question_choices'), ('attempts'), ('attempt_answers'),
         ('attempt_answer_choices'), ('concept_masteries'), ('exams'),
         ('availabilities'), ('revision_sessions'), ('question_reports'),
         ('audit_actions'), ('conversations'), ('messages'), ('message_sources'),
-        ('revision_sheets'), ('revision_sheet_sources'), ('jobs'), ('job_batches'), ('failed_jobs')
+        ('revision_sheets'), ('revision_sheet_sources')
     ) AS expected(name)
     WHERE to_regclass('public.' || expected.name) IS NULL;
 
@@ -43,12 +41,15 @@ DECLARE
     wrong_choice_id uuid := gen_random_uuid();
     exam_id uuid := gen_random_uuid();
     attempt_id uuid := gen_random_uuid();
+    answer_id uuid := gen_random_uuid();
 BEGIN
     INSERT INTO users (id, email, password_hash) VALUES
         (student_id, 'student@example.test', 'hash'),
         (other_id, 'other@example.test', 'hash');
     INSERT INTO users (id, email, password_hash, role)
         VALUES (admin_id, 'admin@example.test', 'hash', 'admin');
+    INSERT INTO audit_actions (admin_id, action_type, target_type, target_id)
+        VALUES (admin_id, 'test', 'user', student_id);
 
     INSERT INTO subjects (id, user_id, name, normalized_name)
         VALUES (subject_id, student_id, 'Bases de données', 'bases de donnees');
@@ -88,6 +89,18 @@ BEGIN
 
     INSERT INTO attempts (id, user_id, assessment_id, question_count)
         VALUES (attempt_id, student_id, assessment_id, 1);
+    INSERT INTO attempt_answers (
+        id, attempt_id, question_id, is_correct, points_awarded, answered_at,
+        response_time_ms
+    ) VALUES (
+        answer_id, attempt_id, question_id, true, 1, now(), 1800
+    );
+    INSERT INTO attempt_answer_choices (attempt_answer_id, choice_id)
+        VALUES (answer_id, correct_choice_id);
+    UPDATE attempts
+    SET status = 'submitted', submitted_at = now(), score_points = 1,
+        max_points = 1, score_percent = 100, correct_count = 1
+    WHERE id = attempt_id;
 
     INSERT INTO exams (id, user_id, subject_id, title, exam_at)
         VALUES (exam_id, student_id, subject_id, 'Examen SQL', now() + interval '7 days');
@@ -118,6 +131,23 @@ BEGIN
     END;
 
     BEGIN
+        UPDATE attempt_answers
+        SET points_awarded = 0
+        WHERE id = answer_id;
+        RAISE EXCEPTION 'Finished attempt answer update was accepted';
+    EXCEPTION WHEN raise_exception THEN
+        IF SQLERRM = 'Finished attempt answer update was accepted' THEN RAISE; END IF;
+    END;
+
+    BEGIN
+        DELETE FROM attempt_answer_choices
+        WHERE attempt_answer_id = answer_id;
+        RAISE EXCEPTION 'Finished attempt choice deletion was accepted';
+    EXCEPTION WHEN raise_exception THEN
+        IF SQLERRM = 'Finished attempt choice deletion was accepted' THEN RAISE; END IF;
+    END;
+
+    BEGIN
         INSERT INTO revision_sessions (
             user_id, exam_id, concept_id, starts_at, ends_at, duration_minutes,
             priority_score, priority_error, priority_urgency, priority_recency
@@ -130,6 +160,31 @@ BEGIN
     EXCEPTION WHEN exclusion_violation THEN
         NULL;
     END;
+
+    DELETE FROM course_documents WHERE id = document_id;
+    IF EXISTS (SELECT 1 FROM assessment_documents) THEN
+        RAISE EXCEPTION 'Document cascade left an assessment link behind';
+    END IF;
+
+    BEGIN
+        DELETE FROM subjects WHERE id = subject_id;
+        IF EXISTS (SELECT 1 FROM assessments) THEN
+            RAISE EXCEPTION 'Subject cascade left assessments behind';
+        END IF;
+        RAISE EXCEPTION 'Subject cascade verified';
+    EXCEPTION WHEN raise_exception THEN
+        IF SQLERRM <> 'Subject cascade verified' THEN RAISE; END IF;
+    END;
+
+    DELETE FROM users WHERE id = student_id;
+    IF EXISTS (SELECT 1 FROM subjects WHERE user_id = student_id) THEN
+        RAISE EXCEPTION 'User cascade left subjects behind';
+    END IF;
+
+    DELETE FROM users WHERE id = admin_id;
+    IF EXISTS (SELECT 1 FROM audit_actions) THEN
+        RAISE EXCEPTION 'Administrator cascade left audit actions behind';
+    END IF;
 END;
 $$;
 

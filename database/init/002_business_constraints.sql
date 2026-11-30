@@ -133,6 +133,18 @@ RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     IF OLD.status = 'published' THEN
         IF TG_OP = 'DELETE' THEN
+            -- Une cascade RGPD depuis le compte, la matière ou une version parente
+            -- doit pouvoir supprimer tout le graphe. Une suppression directe reste interdite.
+            IF NOT EXISTS (SELECT 1 FROM subjects WHERE id = OLD.subject_id)
+                OR NOT EXISTS (SELECT 1 FROM users WHERE id = OLD.created_by)
+                OR (
+                    OLD.parent_assessment_id IS NOT NULL
+                    AND NOT EXISTS (
+                        SELECT 1 FROM assessments WHERE id = OLD.parent_assessment_id
+                    )
+                ) THEN
+                RETURN OLD;
+            END IF;
             RAISE EXCEPTION 'Published assessments cannot be deleted';
         END IF;
         IF NEW.status NOT IN ('published', 'archived') THEN
@@ -169,20 +181,48 @@ DECLARE
 BEGIN
     IF TG_TABLE_NAME = 'questions' THEN
         IF TG_OP = 'DELETE' THEN
+            IF NOT EXISTS (SELECT 1 FROM assessments WHERE id = OLD.assessment_id) THEN
+                RETURN OLD;
+            END IF;
             target_assessment := OLD.assessment_id;
         ELSE
+            IF TG_OP = 'UPDATE'
+                AND OLD.concept_id IS NOT NULL
+                AND NEW.concept_id IS NULL
+                AND NOT EXISTS (SELECT 1 FROM concepts WHERE id = OLD.concept_id) THEN
+                RETURN NEW;
+            END IF;
             target_assessment := NEW.assessment_id;
         END IF;
     ELSIF TG_TABLE_NAME = 'assessment_documents' THEN
         IF TG_OP = 'DELETE' THEN
+            IF NOT EXISTS (SELECT 1 FROM assessments WHERE id = OLD.assessment_id)
+                OR NOT EXISTS (
+                    SELECT 1 FROM course_documents WHERE id = OLD.document_id
+                ) THEN
+                RETURN OLD;
+            END IF;
             target_assessment := OLD.assessment_id;
         ELSE
             target_assessment := NEW.assessment_id;
         END IF;
     ELSIF TG_TABLE_NAME = 'question_choices' THEN
+        IF TG_OP = 'DELETE'
+            AND NOT EXISTS (SELECT 1 FROM questions WHERE id = OLD.question_id) THEN
+            RETURN OLD;
+        END IF;
         SELECT assessment_id INTO target_assessment
         FROM questions WHERE id = CASE WHEN TG_OP = 'DELETE' THEN OLD.question_id ELSE NEW.question_id END;
     ELSIF TG_TABLE_NAME = 'question_sources' THEN
+        IF TG_OP = 'DELETE'
+            AND (
+                NOT EXISTS (SELECT 1 FROM questions WHERE id = OLD.question_id)
+                OR NOT EXISTS (
+                    SELECT 1 FROM source_passages WHERE id = OLD.source_passage_id
+                )
+            ) THEN
+            RETURN OLD;
+        END IF;
         SELECT assessment_id INTO target_assessment
         FROM questions WHERE id = CASE WHEN TG_OP = 'DELETE' THEN OLD.question_id ELSE NEW.question_id END;
     END IF;
@@ -294,6 +334,64 @@ CREATE TRIGGER attempt_answers_same_assessment
 BEFORE INSERT OR UPDATE OF attempt_id, question_id ON attempt_answers
 FOR EACH ROW EXECUTE FUNCTION enforce_attempt_answer_question();
 
+CREATE OR REPLACE FUNCTION prevent_finished_attempt_answer_change()
+RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+    target_attempt uuid;
+    target_status text;
+BEGIN
+    target_attempt := CASE WHEN TG_OP = 'DELETE' THEN OLD.attempt_id ELSE NEW.attempt_id END;
+    SELECT status INTO target_status FROM attempts WHERE id = target_attempt;
+
+    -- La ligne parente n'existe plus pendant une cascade d'effacement RGPD.
+    IF target_status IS NULL THEN
+        IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+        RETURN NEW;
+    END IF;
+    IF target_status <> 'in_progress' THEN
+        RAISE EXCEPTION 'Answers of a finished attempt are immutable';
+    END IF;
+    IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER attempt_answers_immutable_after_finish
+BEFORE INSERT OR UPDATE OR DELETE ON attempt_answers
+FOR EACH ROW EXECUTE FUNCTION prevent_finished_attempt_answer_change();
+
+CREATE OR REPLACE FUNCTION prevent_finished_attempt_choice_change()
+RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+    target_answer uuid;
+    target_status text;
+BEGIN
+    target_answer := CASE
+        WHEN TG_OP = 'DELETE' THEN OLD.attempt_answer_id
+        ELSE NEW.attempt_answer_id
+    END;
+    SELECT a.status INTO target_status
+    FROM attempt_answers aa
+    JOIN attempts a ON a.id = aa.attempt_id
+    WHERE aa.id = target_answer;
+
+    -- La réponse ou la tentative n'existe plus pendant une cascade autorisée.
+    IF target_status IS NULL THEN
+        IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+        RETURN NEW;
+    END IF;
+    IF target_status <> 'in_progress' THEN
+        RAISE EXCEPTION 'Choices of a finished attempt are immutable';
+    END IF;
+    IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER attempt_answer_choices_immutable_after_finish
+BEFORE INSERT OR UPDATE OR DELETE ON attempt_answer_choices
+FOR EACH ROW EXECUTE FUNCTION prevent_finished_attempt_choice_change();
+
 CREATE OR REPLACE FUNCTION enforce_answer_choice_question()
 RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
@@ -310,8 +408,17 @@ BEGIN
         RAISE EXCEPTION 'Selected choice does not belong to answered question';
     END IF;
     IF answer_question_type = 'single_choice' THEN
-        SELECT count(*) INTO selected_count
-        FROM attempt_answer_choices WHERE attempt_answer_id = NEW.attempt_answer_id;
+        IF TG_OP = 'UPDATE' THEN
+            SELECT count(*) INTO selected_count
+            FROM attempt_answer_choices
+            WHERE attempt_answer_id = NEW.attempt_answer_id
+              AND (attempt_answer_id, choice_id)
+                    <> (OLD.attempt_answer_id, OLD.choice_id);
+        ELSE
+            SELECT count(*) INTO selected_count
+            FROM attempt_answer_choices
+            WHERE attempt_answer_id = NEW.attempt_answer_id;
+        END IF;
         IF selected_count >= 1 THEN
             RAISE EXCEPTION 'Single-choice answer accepts only one selected choice';
         END IF;
@@ -351,6 +458,12 @@ DECLARE
     available boolean;
 BEGIN
     SELECT * INTO exam_row FROM exams WHERE id = NEW.exam_id;
+    -- Pendant une cascade de suppression d'une matière ou d'un compte,
+    -- le concept peut être mis à NULL après la disparition de l'examen parent.
+    -- La séance sera ensuite supprimée par sa propre clé étrangère.
+    IF NOT FOUND THEN
+        RETURN NEW;
+    END IF;
     IF exam_row.user_id IS DISTINCT FROM NEW.user_id THEN
         RAISE EXCEPTION 'Revision session exam does not belong to user';
     END IF;
@@ -427,6 +540,10 @@ $$;
 CREATE OR REPLACE FUNCTION prevent_audit_mutation()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
+    IF TG_OP = 'DELETE'
+        AND NOT EXISTS (SELECT 1 FROM users WHERE id = OLD.admin_id) THEN
+        RETURN OLD;
+    END IF;
     RAISE EXCEPTION 'Audit actions are append-only';
 END;
 $$;

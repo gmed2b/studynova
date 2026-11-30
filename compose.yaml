@@ -3,7 +3,6 @@ services:
     build:
       context: .
       dockerfile: api/Dockerfile
-    container_name: studynova-api
     restart: unless-stopped
     environment:
       APP_NAME: StudyNova API
@@ -12,6 +11,7 @@ services:
       API_V1_PREFIX: /api/v1
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-studynova}:${POSTGRES_PASSWORD:-studynova_local_password}@postgres:5432/${POSTGRES_DB:-studynova}
       CORS_ORIGINS: '["http://localhost:5173"]'
+      UV_PROJECT_ENVIRONMENT: /opt/venv
     ports:
       - "8000:8000"
     volumes:
@@ -22,17 +22,15 @@ services:
 
   postgres:
     image: postgres:17-alpine
-    container_name: studynova-postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-studynova}
       POSTGRES_USER: ${POSTGRES_USER:-studynova}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-studynova_local_password}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "${POSTGRES_PORT:-5430}:5432"
     volumes:
       - studynova_postgres_data:/var/lib/postgresql/data
-      - ./database/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-studynova} -d ${POSTGRES_DB:-studynova}"]
       interval: 5s

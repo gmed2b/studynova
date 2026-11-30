@@ -28,61 +28,6 @@ CREATE UNIQUE INDEX users_email_unique_active
     ON users (lower(email)) WHERE deleted_at IS NULL;
 CREATE INDEX users_role_active_idx ON users (role, is_active) WHERE deleted_at IS NULL;
 
--- Tables techniques Laravel : authentification, sessions et tokens API.
-CREATE TABLE password_reset_tokens (
-    email varchar(320) PRIMARY KEY,
-    token varchar(255) NOT NULL,
-    created_at timestamptz
-);
-
-CREATE INDEX password_reset_tokens_created_idx ON password_reset_tokens (created_at);
-
-CREATE TABLE user_sessions (
-    id varchar(255) PRIMARY KEY,
-    user_id uuid REFERENCES users(id) ON DELETE CASCADE,
-    ip_address inet,
-    user_agent text,
-    payload text NOT NULL,
-    last_activity bigint NOT NULL
-);
-
-CREATE INDEX user_sessions_user_idx ON user_sessions (user_id);
-CREATE INDEX user_sessions_last_activity_idx ON user_sessions (last_activity);
-
-CREATE TABLE personal_access_tokens (
-    id bigserial PRIMARY KEY,
-    tokenable_type varchar(255) NOT NULL,
-    tokenable_id uuid NOT NULL,
-    name varchar(255) NOT NULL,
-    token char(64) NOT NULL UNIQUE,
-    abilities text,
-    last_used_at timestamptz,
-    expires_at timestamptz,
-    created_at timestamptz NOT NULL DEFAULT now(),
-    updated_at timestamptz NOT NULL DEFAULT now()
-);
-
-CREATE INDEX personal_access_tokens_tokenable_idx
-    ON personal_access_tokens (tokenable_type, tokenable_id);
-CREATE INDEX personal_access_tokens_expires_idx
-    ON personal_access_tokens (expires_at) WHERE expires_at IS NOT NULL;
-
-CREATE TABLE cache (
-    key varchar(255) PRIMARY KEY,
-    value text NOT NULL,
-    expiration bigint NOT NULL
-);
-
-CREATE INDEX cache_expiration_idx ON cache (expiration);
-
-CREATE TABLE cache_locks (
-    key varchar(255) PRIMARY KEY,
-    owner varchar(255) NOT NULL,
-    expiration bigint NOT NULL
-);
-
-CREATE INDEX cache_locks_expiration_idx ON cache_locks (expiration);
-
 CREATE TABLE subjects (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -224,11 +169,11 @@ CREATE TABLE assessments (
     instructions text,
     duration_minutes smallint,
     version integer NOT NULL DEFAULT 1 CHECK (version >= 1),
-    parent_assessment_id uuid REFERENCES assessments(id) ON DELETE RESTRICT,
+    parent_assessment_id uuid REFERENCES assessments(id) ON DELETE CASCADE,
     question_count smallint NOT NULL DEFAULT 0 CHECK (question_count >= 0),
     ai_generation_id uuid REFERENCES ai_generations(id) ON DELETE SET NULL,
     published_at timestamptz,
-    created_by uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    created_by uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
     archived_at timestamptz,
@@ -248,7 +193,7 @@ CREATE INDEX assessments_subject_status_idx ON assessments (subject_id, status, 
 
 CREATE TABLE assessment_documents (
     assessment_id uuid NOT NULL REFERENCES assessments(id) ON DELETE CASCADE,
-    document_id uuid NOT NULL REFERENCES course_documents(id) ON DELETE RESTRICT,
+    document_id uuid NOT NULL REFERENCES course_documents(id) ON DELETE CASCADE,
     created_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (assessment_id, document_id)
 );
@@ -275,7 +220,7 @@ CREATE INDEX questions_concept_idx ON questions (concept_id) WHERE concept_id IS
 
 CREATE TABLE question_sources (
     question_id uuid NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
-    source_passage_id uuid NOT NULL REFERENCES source_passages(id) ON DELETE RESTRICT,
+    source_passage_id uuid NOT NULL REFERENCES source_passages(id) ON DELETE CASCADE,
     relevance_order smallint NOT NULL DEFAULT 1 CHECK (relevance_order >= 1),
     created_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (question_id, source_passage_id),
@@ -299,7 +244,7 @@ CREATE INDEX question_choices_question_idx ON question_choices (question_id);
 CREATE TABLE attempts (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    assessment_id uuid NOT NULL REFERENCES assessments(id) ON DELETE RESTRICT,
+    assessment_id uuid NOT NULL REFERENCES assessments(id) ON DELETE CASCADE,
     status varchar(20) NOT NULL DEFAULT 'in_progress'
         CHECK (status IN ('in_progress', 'submitted', 'expired', 'abandoned')),
     started_at timestamptz NOT NULL DEFAULT now(),
@@ -316,7 +261,12 @@ CREATE TABLE attempts (
     CHECK (submitted_at IS NULL OR submitted_at >= started_at),
     CHECK (score_points IS NULL OR score_points >= 0),
     CHECK (max_points IS NULL OR max_points > 0),
+    CHECK (score_points IS NULL OR max_points IS NULL OR score_points <= max_points),
     CHECK (score_percent IS NULL OR score_percent BETWEEN 0 AND 100),
+    CHECK (
+        score_points IS NULL OR max_points IS NULL OR score_percent IS NULL
+        OR abs(score_percent - round((score_points / max_points) * 100, 2)) <= 0.01
+    ),
     CHECK (correct_count IS NULL OR correct_count BETWEEN 0 AND question_count),
     CHECK (
         (status = 'in_progress' AND submitted_at IS NULL AND score_percent IS NULL)
@@ -336,10 +286,11 @@ CREATE UNIQUE INDEX attempts_one_active_per_assessment
 CREATE TABLE attempt_answers (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     attempt_id uuid NOT NULL REFERENCES attempts(id) ON DELETE CASCADE,
-    question_id uuid NOT NULL REFERENCES questions(id) ON DELETE RESTRICT,
+    question_id uuid NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
     is_correct boolean,
     points_awarded numeric(6,2) CHECK (points_awarded IS NULL OR points_awarded >= 0),
     answered_at timestamptz,
+    response_time_ms integer CHECK (response_time_ms IS NULL OR response_time_ms >= 0),
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
     UNIQUE (attempt_id, question_id)
@@ -349,7 +300,7 @@ CREATE INDEX attempt_answers_question_idx ON attempt_answers (question_id);
 
 CREATE TABLE attempt_answer_choices (
     attempt_answer_id uuid NOT NULL REFERENCES attempt_answers(id) ON DELETE CASCADE,
-    choice_id uuid NOT NULL REFERENCES question_choices(id) ON DELETE RESTRICT,
+    choice_id uuid NOT NULL REFERENCES question_choices(id) ON DELETE CASCADE,
     created_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (attempt_answer_id, choice_id)
 );
@@ -450,7 +401,7 @@ CREATE INDEX revision_sessions_exam_status_idx ON revision_sessions (exam_id, st
 
 CREATE TABLE question_reports (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    question_id uuid NOT NULL REFERENCES questions(id) ON DELETE RESTRICT,
+    question_id uuid NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
     reported_by uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     reason text NOT NULL CHECK (length(btrim(reason)) > 0),
     status varchar(20) NOT NULL DEFAULT 'open'
@@ -473,7 +424,7 @@ CREATE INDEX question_reports_status_created_idx ON question_reports (status, cr
 
 CREATE TABLE audit_actions (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    admin_id uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    admin_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     action_type varchar(100) NOT NULL CHECK (length(btrim(action_type)) > 0),
     target_type varchar(100) NOT NULL CHECK (length(btrim(target_type)) > 0),
     target_id uuid NOT NULL,
@@ -512,7 +463,7 @@ CREATE INDEX messages_conversation_created_idx ON messages (conversation_id, cre
 
 CREATE TABLE message_sources (
     message_id uuid NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
-    source_passage_id uuid NOT NULL REFERENCES source_passages(id) ON DELETE RESTRICT,
+    source_passage_id uuid NOT NULL REFERENCES source_passages(id) ON DELETE CASCADE,
     citation_order smallint NOT NULL CHECK (citation_order >= 1),
     quote_start integer,
     quote_end integer,
@@ -542,7 +493,7 @@ CREATE INDEX revision_sheets_user_subject_idx
 
 CREATE TABLE revision_sheet_sources (
     revision_sheet_id uuid NOT NULL REFERENCES revision_sheets(id) ON DELETE CASCADE,
-    source_passage_id uuid NOT NULL REFERENCES source_passages(id) ON DELETE RESTRICT,
+    source_passage_id uuid NOT NULL REFERENCES source_passages(id) ON DELETE CASCADE,
     citation_order smallint NOT NULL CHECK (citation_order >= 1),
     created_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (revision_sheet_id, source_passage_id),
@@ -550,41 +501,5 @@ CREATE TABLE revision_sheet_sources (
 );
 
 CREATE INDEX revision_sheet_sources_passage_idx ON revision_sheet_sources (source_passage_id);
-
--- Tables techniques Laravel : queue requise pour extraction PDF et appels IA asynchrones.
-CREATE TABLE jobs (
-    id bigserial PRIMARY KEY,
-    queue varchar(255) NOT NULL,
-    payload text NOT NULL,
-    attempts smallint NOT NULL CHECK (attempts >= 0),
-    reserved_at bigint,
-    available_at bigint NOT NULL,
-    created_at bigint NOT NULL
-);
-
-CREATE INDEX jobs_queue_idx ON jobs (queue);
-
-CREATE TABLE job_batches (
-    id varchar(255) PRIMARY KEY,
-    name varchar(255) NOT NULL,
-    total_jobs integer NOT NULL CHECK (total_jobs >= 0),
-    pending_jobs integer NOT NULL CHECK (pending_jobs >= 0),
-    failed_jobs integer NOT NULL CHECK (failed_jobs >= 0),
-    failed_job_ids text NOT NULL,
-    options text,
-    cancelled_at bigint,
-    created_at bigint NOT NULL,
-    finished_at bigint
-);
-
-CREATE TABLE failed_jobs (
-    id bigserial PRIMARY KEY,
-    uuid varchar(255) NOT NULL UNIQUE,
-    connection text NOT NULL,
-    queue text NOT NULL,
-    payload text NOT NULL,
-    exception text NOT NULL,
-    failed_at timestamptz NOT NULL DEFAULT now()
-);
 
 COMMIT;

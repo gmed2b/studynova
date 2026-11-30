@@ -1,9 +1,7 @@
-import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, DateTime, String, Text
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Boolean, DateTime, Index, String, func, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -31,20 +29,22 @@ class User(UuidPrimaryKeyMixin, TimestampMixin, Base):
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+    __table_args__ = (
+        Index(
+            "users_email_unique_active",
+            func.lower(email),
+            unique=True,
+            postgresql_where=text("deleted_at IS NULL"),
+        ),
+        Index(
+            "users_role_active_idx",
+            role,
+            is_active,
+            postgresql_where=text("deleted_at IS NULL"),
+        ),
+    )
+
     subjects: Mapped[list["Subject"]] = relationship(back_populates="user")
     attempts: Mapped[list["Attempt"]] = relationship(back_populates="user")
     exams: Mapped[list["Exam"]] = relationship(back_populates="user")
     conversations: Mapped[list["Conversation"]] = relationship(back_populates="user")
-
-
-class PersonalAccessToken(TimestampMixin, Base):
-    __tablename__ = "personal_access_tokens"
-
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    tokenable_type: Mapped[str] = mapped_column(String(255), nullable=False)
-    tokenable_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
-    name: Mapped[str] = mapped_column(String(255), nullable=False)
-    token: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
-    abilities: Mapped[str | None] = mapped_column(Text)
-    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

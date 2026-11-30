@@ -7,7 +7,8 @@ cp .env.example .env
 docker compose up -d
 ```
 
-Les scripts de `database/init/` sont exécutés automatiquement uniquement lors de la création initiale du volume PostgreSQL.
+Le conteneur API exécute automatiquement `alembic upgrade head`. Alembic est l'unique
+point d'entrée pour créer ou faire évoluer le schéma, localement comme sur une base hébergée.
 
 ## Relancer le schéma depuis zéro
 
@@ -15,21 +16,19 @@ Cette commande supprime uniquement le volume Docker local de ce projet et toutes
 
 ```bash
 docker compose down --volumes
-docker compose up -d
+docker compose up -d --build
 ```
 
 ## Exécuter les tests du contrat SQL
 
 ```bash
-docker compose exec -T postgres \
-  psql -U "${POSTGRES_USER:-studynova}" -d "${POSTGRES_DB:-studynova}" \
-  < database/tests/001_schema_contract.sql
+sh scripts/validate-database.sh
 ```
 
 ## Fichiers
 
-- `init/001_schema.sql` : 26 tables métier, 8 tables techniques Laravel, extensions, clés, checks et index.
+- `init/001_schema.sql` : 26 tables métier, extensions, clés, checks et index.
 - `init/002_business_constraints.sql` : triggers et cohérence inter-tables.
 - `tests/001_schema_contract.sql` : création d'un parcours minimal et tests des contraintes critiques.
 
-Ne jamais modifier un script déjà exécuté sur une base partagée. Lors de l'intégration Laravel, chaque évolution devra devenir une migration versionnée.
+Chaque évolution du schéma doit devenir une migration Alembic versionnée.

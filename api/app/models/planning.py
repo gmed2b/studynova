@@ -3,8 +3,21 @@ from datetime import date, datetime, time
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Date, DateTime, ForeignKey, Integer, Numeric, SmallInteger, String, Time
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import (
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    SmallInteger,
+    String,
+    Time,
+    UniqueConstraint,
+    func,
+    text,
+)
+from sqlalchemy.dialects.postgresql import UUID, ExcludeConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -31,7 +44,19 @@ class ConceptMastery(UuidPrimaryKeyMixin, Base):
     last_assessed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_revised_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     calculation_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "concept_id"),
+        Index(
+            "concept_masteries_user_priority_idx",
+            user_id,
+            weighted_error_rate.desc(),
+            confidence.desc(),
+        ),
+    )
 
     user: Mapped["User"] = relationship()
     concept: Mapped["Concept"] = relationship()
@@ -52,6 +77,15 @@ class Exam(UuidPrimaryKeyMixin, TimestampMixin, Base):
     estimated_study_minutes: Mapped[int | None] = mapped_column(Integer)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+    __table_args__ = (
+        Index(
+            "exams_user_date_idx",
+            user_id,
+            exam_at,
+            postgresql_where=text("deleted_at IS NULL"),
+        ),
+    )
+
     user: Mapped["User"] = relationship(back_populates="exams")
     subject: Mapped["Subject"] = relationship()
     revision_sessions: Mapped[list["RevisionSession"]] = relationship(back_populates="exam")
@@ -71,6 +105,8 @@ class Availability(UuidPrimaryKeyMixin, TimestampMixin, Base):
     local_end_time: Mapped[time | None] = mapped_column(Time)
     valid_from: Mapped[date | None] = mapped_column(Date)
     valid_until: Mapped[date | None] = mapped_column(Date)
+
+    __table_args__ = (Index("availabilities_user_type_idx", user_id, type),)
 
     user: Mapped["User"] = relationship()
 
@@ -99,6 +135,17 @@ class RevisionSession(UuidPrimaryKeyMixin, TimestampMixin, Base):
         UUID(as_uuid=True), ForeignKey("revision_sessions.id", ondelete="SET NULL")
     )
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (
+        ExcludeConstraint(
+            (user_id, "="),
+            (text("tstzrange(starts_at, ends_at, '[)')"), "&&"),
+            where=text("status = 'planned'"),
+            using="gist",
+        ),
+        Index("revision_sessions_user_date_idx", user_id, starts_at),
+        Index("revision_sessions_exam_status_idx", exam_id, status),
+    )
 
     user: Mapped["User"] = relationship()
     exam: Mapped[Exam] = relationship(back_populates="revision_sessions")
