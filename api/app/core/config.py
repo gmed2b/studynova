@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     app_name: str = "StudyNova API"
     app_env: str = "local"
     app_debug: bool = False
+    # Connexion provisoire par en-tête X-User-Id : jamais en production.
+    dev_auth_enabled: bool = False
     api_v1_prefix: str = "/api/v1"
     database_url: str = Field(
         default="postgresql+psycopg://studynova:studynova_local_password@localhost:5432/studynova"

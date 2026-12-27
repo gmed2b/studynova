@@ -16,7 +16,16 @@ StudyNova relie **documents, évaluations, résultats, recommandations et calend
 
 ## État du projet
 
-La **base PostgreSQL** et les **classes SQLAlchemy** sont implémentées. Les couches API et métier ne sont pas encore développées.
+La **base PostgreSQL** et les **classes SQLAlchemy** sont implémentées. L'API propose les CRUD des **matières, examens, disponibilités et notions** ; le reste de la logique métier n'est pas encore développé.
+
+La connexion est **provisoire** : en local, l'étudiant est indiqué par l'en-tête `X-User-Id`, sans mot de passe (`DEV_AUTH_ENABLED=true`, à ne jamais activer en ligne).
+
+```bash
+docker compose up -d --build
+docker compose exec api uv run python -m app.seed_dev   # crée deux étudiants de test et affiche leur X-User-Id
+```
+
+Les routes se testent ensuite sur <http://localhost:8000/docs>. Les tests automatiques des routes ont besoin d'une base PostgreSQL vide, indiquée par `TEST_DATABASE_URL` ; sans elle, ils sont ignorés.
 
 ## Arborescence
 
