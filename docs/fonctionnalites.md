@@ -29,7 +29,7 @@ Granularité proposée : un seul niveau, **matière → notions**, avec 5 à 15 
 
 **Ce que c'est.** L'inscription, la connexion et le profil. Il n'y a pas d'IA ici.
 
-**Méthode.** Authentification Laravel (mots de passe hachés avec bcrypt ou argon2), passkeys (WebAuthn) en option.
+**Méthode.** Authentification dans l'API FastAPI (mots de passe hachés avec argon2 ou bcrypt, session en cookie `httpOnly`), passkeys (WebAuthn) en option.
 
 **Cas d'utilisation.** Aucun : l'authentification n'est pas un objectif de l'étudiant (Boss Test de Larman, test de la pause café de Cockburn). C'est une **précondition** de tous les cas et une **exigence de sécurité**. La suppression du compte est une exigence de confidentialité (RGPD). Voir [use-cases/README.md](use-cases/README.md) §3.
 
@@ -114,7 +114,7 @@ Questions enregistrées
 
 **Exemple.** `SELECT date_trunc('week', repondu_le), avg(correcte::int) FROM reponse WHERE notion_id = :jointures GROUP BY 1` donne la courbe 40 % → 60 % → 70 % de l'écran Résultats.
 
-**Cas d'utilisation.** UC05 Faire le point sur sa maîtrise, commun à F04 et F05 (voir [use-cases/fiches.md](use-cases/fiches.md)).
+**Cas d'utilisation.** UC07 Faire le point sur sa maîtrise, commun à F04 et F05 (voir [use-cases/fiches.md](use-cases/fiches.md)).
 
 ---
 
@@ -158,7 +158,7 @@ On applique une règle explicable : les notions de plus faible maîtrise passent
 
 **Exemple d'affichage.** « *Jointures* : 14 % de maîtrise (3 réponses), prioritaire. Relire les pages 11-13, puis faire un quiz ciblé. »
 
-**Cas d'utilisation.** UC05 Faire le point sur sa maîtrise, commun à F04 et F05 (voir [use-cases/fiches.md](use-cases/fiches.md)).
+**Cas d'utilisation.** UC07 Faire le point sur sa maîtrise, commun à F04 et F05 (voir [use-cases/fiches.md](use-cases/fiches.md)).
 
 ---
 
@@ -194,7 +194,7 @@ FSRS met alors à jour S et D, et en déduit la date à laquelle il faut revoir 
 
 **Séance manquée** : on remet la notion dans la file des priorités et on relance le placement sur les créneaux suivants.
 
-**Cas d'utilisation.** UC06 Planifier ses révisions · UC07 Réaliser une séance de révision · UC08 Replanifier une séance manquée, déclenché par le Temps (voir [use-cases/fiches.md](use-cases/fiches.md)).
+**Cas d'utilisation.** UC08 Planifier ses révisions · UC09 Réaliser une séance de révision · UC10 Replanifier une séance manquée, déclenché par le Temps (voir [use-cases/fiches.md](use-cases/fiches.md)).
 
 ---
 
@@ -212,7 +212,7 @@ FSRS met alors à jour S et D, et en déduit la date à laquelle il faut revoir 
 
 ## F08 — Administration 🟦 🟩 *(à confirmer dans le périmètre V1)*
 
-**Cas d'utilisation.** UC09 Traiter un signalement · UC10 Gérer les comptes utilisateurs (voir [use-cases/fiches.md](use-cases/fiches.md)).
+**Cas d'utilisation.** UC11 Traiter un signalement · UC12 Gérer les comptes utilisateurs · UC13 Suivre l'activité de la plateforme (voir [use-cases/fiches.md](use-cases/fiches.md)).
 
 ---
 

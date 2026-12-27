@@ -6,7 +6,7 @@
 \usepackage{pdflscape}
 \usepackage{amsmath,amssymb,lmodern,geometry,setspace,array,tabularx,longtable,booktabs,enumitem,xcolor,hyperref,fancyhdr,titlesec,tikz,float,graphicx}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
-\graphicspath{{figures/use-cases/}{figures/uml/}{figures/sequences/}{figures/mcd/}}
+\graphicspath{{figures/}}
 \geometry{margin=2.35cm}
 \setstretch{1.13}
 \definecolor{navy}{HTML}{203451}
@@ -317,48 +317,403 @@ Attente & Interface simple et accompagnement pédagogique & Interface claire et 
 \caption{Synthèse des besoins des deux personas principaux.}
 \end{table}
 
-\section{DIAGRAMMES DE CAS D'UTILISATION}
+\section{CAS D'UTILISATION}
+\subsection{Démarche}
+Un cas d'utilisation décrit la façon dont un acteur utilise le système pour atteindre \textbf{un objectif qui a de la valeur pour lui}. Nous avons construit le modèle de StudyNova à partir des règles établies par la littérature :
+\begin{itemize}
+\item \textbf{Niveau objectif utilisateur} (Cockburn, \emph{Writing Effective Use Cases}, ch.~5) : chaque cas correspond à ce qu'un étudiant accomplit en une séance de travail et qui le laisse satisfait (« test de la pause café »). Les étapes et les sous-fonctions n'en sont pas.
+\item \textbf{Tests de Larman} (\emph{Applying UML and Patterns}, 3\textsuperscript{e}~éd., §6.9) : un cas passe le \emph{Boss Test} (son résultat a une valeur mesurable), le test du processus métier élémentaire, et le test de taille (scénario de 5 à 10 étapes).
+\item \textbf{L'authentification n'est pas un cas} : se connecter est un mécanisme, pas un objectif (Cockburn et Larman prennent tous deux cet exemple). Elle devient une \textbf{précondition} de chaque cas et une exigence de sécurité.
+\item \textbf{Le texte prime sur le diagramme} (Fowler ; Bittner \& Spence) : le diagramme sert de table des matières, le comportement est décrit dans des fiches au format de Cockburn. Les variantes et erreurs sont écrites dans les extensions des fiches, plutôt qu'en relations \og include\fg{} et \og extend\fg{}, dont l'abus est un anti-modèle reconnu.
+\end{itemize}
+
+\subsection{Acteurs}
+\begin{center}\small\begin{tabularx}{\textwidth}{|p{3.2cm}|p{3.4cm}|X|}\hline
+\textbf{Acteur} & \textbf{Type} & \textbf{Rôle}\\\hline
+Étudiant & principal (humain) & révise ses cours et prépare ses examens\\\hline
+Administrateur & principal (humain) & garde la plateforme saine : contenus fiables, comptes en règle\\\hline
+Temps & principal (déclencheur) & déclenche la replanification quand une séance n'a pas été faite à la fin de son créneau\\\hline
+Service d'IA & de support (système externe) & propose des notions, génère des questions, des réponses et des fiches\\\hline
+\end{tabularx}\end{center}
+
 \subsection{Vue générale}
-Le diagramme suivant présente les principales fonctionnalités de StudyNova, ainsi que les acteurs étudiant, service d'IA et administrateur technique.
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.88\textwidth,height=0.76\textheight,keepaspectratio]{usecase1.pdf}
-\caption{Diagramme UML -- Vue générale des cas d’utilisation}
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{vue-generale.png}
+\caption{Diagramme des cas d'utilisation de StudyNova (niveau objectif utilisateur).}
 \end{figure}
 
-\subsection{Détail : génération et passage d'un quiz}
-L'étudiant choisit un cours et peut demander la génération d'un quiz. Il peut ensuite passer un quiz disponible et consulter sa correction. La génération n'est pas nécessairement répétée à chaque tentative. Le score et les réponses sont enregistrés à la fin de la tentative.
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{usecase2.pdf}
-\caption{Diagramme UML -- Génération et passage des évaluations}
-\end{figure}
+\subsection{Liste des cas d'utilisation}
+\begin{center}\small\begin{tabularx}{\textwidth}{|p{1.1cm}|X|p{2.4cm}|p{2.1cm}|p{1.7cm}|}\hline
+\textbf{N°} & \textbf{Cas d'utilisation} & \textbf{Acteur principal} & \textbf{Support} & \textbf{MoSCoW}\\\hline
+UC00 & Préparer un examen (niveau résumé) & Étudiant & -- & --\\\hline
+UC01 & Ajouter un cours à réviser & Étudiant & Service d'IA & Must\\\hline
+UC02 & Gérer ses matières et ses cours & Étudiant & -- & Must\\\hline
+UC03 & S'entraîner sur une matière & Étudiant & Service d'IA & Must\\\hline
+UC04 & Passer un examen blanc & Étudiant & Service d'IA & Should\\\hline
+UC05 & Interroger ses cours & Étudiant & Service d'IA & Should\\\hline
+UC06 & Préparer une fiche de révision & Étudiant & Service d'IA & Should\\\hline
+UC07 & Faire le point sur sa maîtrise & Étudiant & -- & Must/Should\\\hline
+UC08 & Planifier ses révisions & Étudiant & -- & Must\\\hline
+UC09 & Réaliser une séance de révision & Étudiant & -- & Must\\\hline
+UC10 & Replanifier une séance manquée & Temps & -- & Should\\\hline
+UC11 & Traiter un signalement & Administrateur & -- & Should\\\hline
+UC12 & Gérer les comptes utilisateurs & Administrateur & -- & Should\\\hline
+UC13 & Suivre l'activité de la plateforme & Administrateur & -- & Should\\\hline
+\end{tabularx}\end{center}
 
-\subsection{Détail : organisation des révisions}
-L'étudiant renseigne ses examens et ses disponibilités, puis demande un planning. Il consulte son calendrier, marque les séances réalisées et peut signaler une séance manquée. Les lacunes influencent le calcul du planning ; elles ne constituent pas une action autonome de l'étudiant. Une séance manquée est replanifiée lorsqu'un créneau compatible existe.
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{usecase3.pdf}
-\caption{Diagramme UML -- Organisation des révisions}
-\end{figure}
+\subsection{Exigences transverses}
+Le domaine 01 « Gestion du compte » ne donne pas de cas d'utilisation : ses éléments sont des exigences communes à tous les cas.
+\begin{itemize}
+\item \textbf{Authentification} (inscription, connexion par e-mail et mot de passe, déconnexion, réinitialisation du mot de passe) : précondition de chaque cas ; e-mail vérifié, mots de passe hachés, nombre de tentatives limité.
+\item \textbf{Confidentialité} : un étudiant n'accède qu'à ses données ; l'administrateur n'a pas d'accès libre aux documents.
+\item \textbf{Journalisation} : toute action administrative est enregistrée (garantie des cas UC11 et UC12).
+\item \textbf{Disponibilité de l'IA} : chaque cas qui s'appuie sur le Service d'IA prévoit son indisponibilité.
+\item \textbf{Suppression du compte et des données} : exigence RGPD (voir la section correspondante).
+\end{itemize}
 
-\subsection{Détail : administration}
-L'administrateur technique recherche les comptes, peut les désactiver ou les réactiver, consulte des statistiques générales et traite les signalements. Les opérations sensibles sont journalisées. Ce rôle ne donne pas un accès libre aux PDF privés des étudiants.
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{usecase4.pdf}
-\caption{Diagramme UML -- Administration technique}
-\end{figure}
+\subsection{Fiches des cas d'utilisation}
+Format « complet » de Cockburn pour les cas centraux, format abrégé pour les cas de gestion. Les étapes sont écrites en « boîte noire » : ce que fait le système, pas comment il le fait. Précondition commune : l'acteur humain est authentifié.
 
-\subsection{Détail : examen blanc}
-L'étudiant peut demander la génération d'un examen blanc à partir de ses cours, le passer dans un temps limité et consulter son bilan détaillé. La génération et le passage sont deux opérations distinctes : un examen déjà préparé peut être proposé à l'étudiant. La tentative, les réponses et le score sont conservés.
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{usecase5.pdf}
-\caption{Diagramme UML -- Examen blanc chronométré}
-\end{figure}
-
-\noindent\textit{Remarque :} les relations \og include\fg{} et \og extend\fg{} de ces schémas sont à considérer comme indicatives. Générer une évaluation et la passer sont deux cas d'utilisation distincts, la consultation du bilan n'est pas obligatoire à chaque passage, et la prise en compte des lacunes est une règle interne du calcul du planning.\par
+\subsubsection*{UC00 — Préparer un examen \emph{(niveau résumé)}}
+\addcontentsline{toc}{subsubsection}{UC00 — Préparer un examen}
+\noindent \textbf{Acteur principal :} Étudiant · \textbf{Niveau :} résumé (plusieurs semaines) · \textbf{Déclencheur :} une date d'examen est connue.\par\smallskip
+\noindent \textbf{Scénario nominal}\par\smallskip
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+\item L'étudiant ajoute les cours de la matière (UC01).
+\item L'étudiant planifie ses révisions jusqu'à l'examen (UC08).
+\item L'étudiant réalise ses séances de révision (UC09) : il s'entraîne (UC03), interroge ses cours (UC05) ou prépare des fiches (UC06).
+\item L'étudiant fait régulièrement le point sur sa maîtrise (UC07).
+\item Quelques jours avant l'examen, l'étudiant passe un examen blanc (UC04).
+\item L'étudiant se présente à l'examen en ayant révisé toutes les notions, en priorité les plus fragiles.
+\end{enumerate}
+\noindent \textbf{Extensions}\par\smallskip
+\begin{itemize}
+\item[\textbf{3a.}] Une séance n'est pas réalisée : StudyNova la replanifie (UC10).
+\item[\textbf{5a.}] L'examen blanc révèle des lacunes : l'étudiant ajuste son planning (UC08) et reprend en 3.
+\end{itemize}
+\medskip
+\subsubsection*{UC01 — Ajouter un cours à réviser}
+\addcontentsline{toc}{subsubsection}{UC01 — Ajouter un cours à réviser}
+\noindent\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.6cm}X@{}}
+Niveau & objectif utilisateur · \textbf{Must have}\\[2pt]
+Acteur principal & Étudiant\\[2pt]
+Acteur de support & Service d'IA\\[2pt]
+Précondition & L'étudiant est authentifié.\\[2pt]
+Déclencheur & L'étudiant dispose d'un nouveau support de cours au format PDF qu'il veut réviser.\\[2pt]
+\end{tabularx}\par\medskip
+\noindent \textbf{Parties prenantes et intérêts}\par\smallskip
+\begin{itemize}
+\item \emph{Étudiant} : retrouver son cours rangé dans la bonne matière, découpé en notions fidèles au contenu, et prêt pour l'entraînement.
+\item \emph{Équipe} : le document reste privé ; le coût des appels au service d'IA reste maîtrisé.
+\end{itemize}
+\noindent \textbf{Garanties minimales :} un document n'est jamais visible par un autre utilisateur. En cas d'échec, l'étudiant sait pourquoi, et aucun cours incomplet n'est proposé à l'entraînement.\par\smallskip
+\noindent \textbf{Garanties en cas de succès :} le cours est enregistré dans sa matière, découpé en passages repérés par leurs pages, et rattaché à une liste de notions validée par l'étudiant.\par\smallskip
+\noindent \textbf{Scénario nominal}\par\smallskip
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+\item L'étudiant choisit la matière et fournit son support de cours.
+\item Le système vérifie le format, la taille et la lisibilité du support.
+\item Le système extrait le texte et le découpe en passages.
+\item Le système obtient du Service d'IA une proposition de notions abordées par le cours.
+\item Le système présente les notions proposées, chacune avec les passages qui s'y rattachent.
+\item L'étudiant valide la liste, après avoir éventuellement renommé, fusionné ou retiré des notions.
+\item Le système enregistre le cours et ses notions, et indique qu'il est prêt pour l'entraînement.
+\end{enumerate}
+\noindent \textbf{Extensions}\par\smallskip
+\begin{itemize}
+\item[\textbf{1a.}] La matière n'existe pas encore : l'étudiant la crée en la nommant, puis le scénario reprend en 1.
+\item[\textbf{2a.}] Le fichier n'est pas un PDF, dépasse 15 Mo ou est illisible : le système explique le problème. Fin en échec.
+\item[\textbf{3a.}] Le PDF ne contient pas de texte exploitable (document scanné) : le système le signale. L'OCR n'est pas prévu en première version. Fin en échec.
+\item[\textbf{4a.}] Le Service d'IA ne répond pas : le système conserve le cours sans notions et propose de relancer l'analyse plus tard.
+\item[\textbf{5a.}] Une notion proposée existe déjà dans la matière, éventuellement sous un autre nom : le système la rattache à la notion existante.
+\item[\textbf{6a.}] L'étudiant interrompt la validation : le cours est conservé, mais il n'est pas proposé à l'entraînement tant que ses notions ne sont pas validées.
+\end{itemize}
+\medskip
+\subsubsection*{UC02 — Gérer ses matières et ses cours \emph{(format abrégé, regroupement CRUD)}}
+\addcontentsline{toc}{subsubsection}{UC02 — Gérer ses matières et ses cours}
+\noindent \textbf{Acteur principal :} Étudiant · \textbf{Niveau :} objectif utilisateur · \textbf{Must have}.\par\smallskip
+\noindent L'étudiant réorganise son espace de révision. Il peut :\par\smallskip
+\begin{itemize}
+\item renommer, décrire ou supprimer une matière ;
+\item consulter un cours ou le supprimer ;
+\item corriger les notions d'une matière : renommer, fusionner, rattacher un passage à une autre notion.
+\end{itemize}
+\noindent Le système refuse toute action sur une matière ou un cours d'un autre étudiant, et demande une confirmation avant toute suppression. Supprimer une matière ou un cours supprime aussi ce qui en dépend, y compris les évaluations et leurs tentatives. Un message doit donc prévenir l'étudiant de ce qui sera perdu. C'est la règle actuellement implémentée en base (\texttt{database/README.md}).\par\smallskip
+\medskip
+\subsubsection*{UC03 — S'entraîner sur une matière}
+\addcontentsline{toc}{subsubsection}{UC03 — S'entraîner sur une matière}
+\noindent\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.6cm}X@{}}
+Niveau & objectif utilisateur · \textbf{Must have}\\[2pt]
+Acteur principal & Étudiant\\[2pt]
+Acteur de support & Service d'IA\\[2pt]
+Précondition & L'étudiant est authentifié ; la matière contient au moins un cours aux notions validées (UC01).\\[2pt]
+Déclencheur & L'étudiant veut vérifier ce qu'il a compris, de lui-même, sur recommandation (UC07) ou pendant une séance (UC09).\\[2pt]
+\end{tabularx}\par\medskip
+\noindent \textbf{Parties prenantes et intérêts}\par\smallskip
+\begin{itemize}
+\item \emph{Étudiant} : des questions fidèles à son cours, une correction immédiate et expliquée, et la possibilité de vérifier la réponse dans le cours.
+\item \emph{Étudiant (plus tard)} : un historique et une mesure de maîtrise qui reflètent fidèlement ses réponses.
+\item \emph{Équipe} : des appels au service d'IA limités et des questions vérifiables, puisque l'IA peut se tromper.
+\end{itemize}
+\noindent \textbf{Garanties minimales :} une réponse donnée par l'étudiant n'est jamais perdue ni modifiée après coup ; le score d'une tentative passée n'est jamais modifié silencieusement.\par\smallskip
+\noindent \textbf{Garanties en cas de succès :} la tentative est enregistrée (date, réponses, score) et la maîtrise des notions concernées est mise à jour.\par\smallskip
+\noindent \textbf{Scénario nominal}\par\smallskip
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+\item L'étudiant choisit un ou plusieurs cours de la matière, et s'il le souhaite les notions et le nombre de questions.
+\item Le système obtient du Service d'IA des questions construites à partir des passages de ces cours.
+\item Le système contrôle les questions reçues, puis présente le quiz.
+\item L'étudiant répond aux questions.
+\item L'étudiant remet le quiz.
+\item Le système corrige les réponses, enregistre la tentative et met à jour la maîtrise des notions.
+\item Le système présente le score, la correction expliquée de chaque question et le passage du cours dont elle provient.
+\end{enumerate}
+\noindent \textbf{Extensions}\par\smallskip
+\begin{itemize}
+\item[\textbf{1a.}] L'étudiant reprend un quiz déjà généré : le scénario passe directement en 4. La génération n'est pas refaite.
+\item[\textbf{1b.}] L'étudiant ne choisit pas de notions : le système privilégie les notions les moins maîtrisées.
+\item[\textbf{2a.}] Le Service d'IA est indisponible ou renvoie des questions invalides : le système réessaie une fois, puis invite l'étudiant à réessayer plus tard. Les quiz déjà enregistrés restent disponibles. Fin en échec.
+\item[\textbf{4a.}] L'étudiant quitte avant la fin : les réponses données sont conservées. La tentative est marquée abandonnée et n'entre pas dans le calcul de maîtrise.
+\item[\textbf{7a.}] L'étudiant estime qu'une question est erronée : il la signale avec un motif (UC11).
+\end{itemize}
+\medskip
+\subsubsection*{UC04 — Passer un examen blanc}
+\addcontentsline{toc}{subsubsection}{UC04 — Passer un examen blanc}
+\noindent\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.6cm}X@{}}
+Niveau & objectif utilisateur · \textbf{Should have}\\[2pt]
+Acteur principal & Étudiant\\[2pt]
+Acteur de support & Service d'IA\\[2pt]
+Précondition & L'étudiant est authentifié ; la matière contient des notions validées.\\[2pt]
+Déclencheur & L'étudiant veut se tester en conditions réelles avant un examen.\\[2pt]
+\end{tabularx}\par\medskip
+\noindent \textbf{Parties prenantes et intérêts}\par\smallskip
+\begin{itemize}
+\item \emph{Étudiant} : une épreuve représentative de toute la matière, une note fiable et un bilan qui dit quoi revoir.
+\item \emph{Équipe} : un chronomètre qui ne peut pas être contourné, et des réponses qui ne sont pas perdues.
+\end{itemize}
+\noindent \textbf{Garanties minimales :} les réponses données sont conservées, même en cas de fermeture du navigateur. L'heure de fin est calculée par le serveur ; fermer le navigateur ne suspend pas le temps.\par\smallskip
+\noindent \textbf{Garanties en cas de succès :} l'épreuve est enregistrée avec sa note et son bilan par notion, et la maîtrise des notions est mise à jour.\par\smallskip
+\noindent \textbf{Scénario nominal}\par\smallskip
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+\item L'étudiant choisit la matière et la durée de l'épreuve.
+\item Le système obtient du Service d'IA un sujet qui couvre les notions de la matière, à partir de ses cours.
+\item L'étudiant démarre l'épreuve ; le système fixe l'heure de fin.
+\item L'étudiant répond aux questions, dans l'ordre de son choix.
+\item L'étudiant remet sa copie.
+\item Le système corrige, enregistre l'épreuve et met à jour la maîtrise des notions.
+\item Le système présente la note, les erreurs commentées et le bilan par notion.
+\end{enumerate}
+\noindent \textbf{Extensions}\par\smallskip
+\begin{itemize}
+\item[\textbf{1a.}] Un examen blanc a déjà été préparé pour cette matière : l'étudiant peut le passer directement, et le scénario reprend en 3.
+\item[\textbf{2a.}] Le Service d'IA est indisponible : l'épreuve n'est pas créée et l'étudiant peut réessayer plus tard. Fin en échec.
+\item[\textbf{4a.}] Le temps est écoulé : le système clôture automatiquement la copie avec les réponses enregistrées, et le scénario reprend en 6.
+\item[\textbf{4b.}] L'étudiant ferme son navigateur : il reprend l'épreuve là où il l'avait laissée, tant que l'heure de fin n'est pas atteinte.
+\item[\textbf{7a.}] Le bilan révèle des lacunes : le système propose d'en tenir compte dans le planning (UC08).
+\end{itemize}
+\medskip
+\subsubsection*{UC05 — Interroger ses cours}
+\addcontentsline{toc}{subsubsection}{UC05 — Interroger ses cours}
+\noindent\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.6cm}X@{}}
+Niveau & objectif utilisateur · \textbf{Should have}\\[2pt]
+Acteur principal & Étudiant\\[2pt]
+Acteur de support & Service d'IA\\[2pt]
+Précondition & L'étudiant est authentifié ; la matière contient au moins un cours analysé (UC01).\\[2pt]
+Déclencheur & L'étudiant ne comprend pas un point de son cours et veut une explication.\\[2pt]
+\end{tabularx}\par\medskip
+\noindent \textbf{Parties prenantes et intérêts}\par\smallskip
+\begin{itemize}
+\item \emph{Étudiant} : une réponse claire, fondée sur \textbf{son} cours, avec les passages pour vérifier.
+\item \emph{Équipe} : aucune réponse présentée comme sourcée sans source réelle ; transmission au service d'IA limitée aux passages nécessaires.
+\end{itemize}
+\noindent \textbf{Garanties minimales :} une réponse n'affiche jamais de référence inventée.\par\smallskip
+\noindent \textbf{Garanties en cas de succès :} la réponse est affichée avec ses références aux passages utilisés, et l'échange est conservé dans l'historique de la conversation.\par\smallskip
+\noindent \textbf{Scénario nominal}\par\smallskip
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+\item L'étudiant ouvre une conversation sur une matière.
+\item L'étudiant pose sa question.
+\item Le système recherche les passages de ses cours utiles à la question.
+\item Le système obtient du Service d'IA une réponse fondée sur ces passages.
+\item Le système affiche la réponse, avec la référence de chaque passage utilisé (document et pages).
+\item L'étudiant consulte un passage cité, ou pose une nouvelle question (retour en 2).
+\end{enumerate}
+\noindent \textbf{Extensions}\par\smallskip
+\begin{itemize}
+\item[\textbf{1a.}] L'étudiant reprend une conversation existante : le système affiche l'historique des échanges.
+\item[\textbf{3a.}] Aucun passage pertinent n'est trouvé : le système l'indique au lieu de répondre sans source. Fin.
+\item[\textbf{4a.}] Le Service d'IA ne répond pas : le système l'indique ; la question est conservée et peut être renvoyée.
+\end{itemize}
+\medskip
+\subsubsection*{UC06 — Préparer une fiche de révision}
+\addcontentsline{toc}{subsubsection}{UC06 — Préparer une fiche de révision}
+\noindent\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.6cm}X@{}}
+Niveau & objectif utilisateur · \textbf{Should have}\\[2pt]
+Acteur principal & Étudiant\\[2pt]
+Acteur de support & Service d'IA\\[2pt]
+Précondition & L'étudiant est authentifié ; la matière contient au moins un cours analysé (UC01).\\[2pt]
+Déclencheur & L'étudiant veut une synthèse à relire sur une matière, un cours ou une notion.\\[2pt]
+\end{tabularx}\par\medskip
+\noindent \textbf{Parties prenantes et intérêts}\par\smallskip
+\begin{itemize}
+\item \emph{Étudiant} : une fiche courte et fidèle au cours (définitions, idées importantes, exemples), qu'il peut garder.
+\item \emph{Équipe} : une fiche présentée comme une aide, avec ses sources, et non comme un remplacement du cours.
+\end{itemize}
+\noindent \textbf{Garanties en cas de succès :} la fiche est sauvegardée avec ses sources et reste consultable.\par\smallskip
+\noindent \textbf{Scénario nominal}\par\smallskip
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+\item L'étudiant choisit le sujet de la fiche : une matière, un cours ou une notion.
+\item Le système rassemble les passages du cours correspondants.
+\item Le système obtient du Service d'IA une fiche structurée à partir de ces passages.
+\item Le système présente la fiche avec ses sources.
+\item L'étudiant sauvegarde la fiche.
+\end{enumerate}
+\noindent \textbf{Extensions}\par\smallskip
+\begin{itemize}
+\item[\textbf{1a.}] L'étudiant rouvre une fiche déjà sauvegardée : le système l'affiche avec ses sources. Fin.
+\item[\textbf{3a.}] Le Service d'IA ne répond pas : le système l'indique et l'étudiant peut réessayer plus tard. Fin en échec.
+\item[\textbf{5a.}] L'étudiant ne sauvegarde pas : la fiche n'est pas conservée.
+\end{itemize}
+\medskip
+\subsubsection*{UC07 — Faire le point sur sa maîtrise}
+\addcontentsline{toc}{subsubsection}{UC07 — Faire le point sur sa maîtrise}
+\noindent\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.6cm}X@{}}
+Niveau & objectif utilisateur · \textbf{Must have} (historique) / \textbf{Should have} (lacunes)\\[2pt]
+Acteur principal & Étudiant\\[2pt]
+Précondition & L'étudiant est authentifié.\\[2pt]
+Déclencheur & L'étudiant veut savoir où il en est et quoi retravailler (après un quiz, avant de planifier, chaque semaine\ldots{}).\\[2pt]
+\end{tabularx}\par\medskip
+\noindent \textbf{Parties prenantes et intérêts}\par\smallskip
+\begin{itemize}
+\item \emph{Étudiant} : savoir sur quelles notions il progresse et lesquelles retravailler en priorité, avec une justification compréhensible.
+\item \emph{Équipe} : des indicateurs défendables, calculés uniquement à partir des réponses enregistrées, jamais à partir d'un avis de l'IA.
+\end{itemize}
+\noindent \textbf{Garanties en cas de succès :} l'étudiant connaît ses notions à retravailler et l'action recommandée pour chacune.\par\smallskip
+\noindent \textbf{Scénario nominal}\par\smallskip
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+\item L'étudiant choisit une matière, ou l'ensemble de ses matières.
+\item Le système présente l'évolution de ses résultats et l'historique de ses tentatives.
+\item Le système présente la maîtrise de chaque notion, avec le nombre de réponses sur lequel elle repose.
+\item Le système signale les notions à retravailler en priorité et explique pourquoi (taux d'erreur, dernières erreurs, temps écoulé depuis la dernière révision).
+\item L'étudiant choisit une notion à retravailler.
+\item Le système propose les passages du cours à relire et un entraînement ciblé.
+\item L'étudiant lance l'entraînement ciblé (UC03).
+\end{enumerate}
+\noindent \textbf{Extensions}\par\smallskip
+\begin{itemize}
+\item[\textbf{2a.}] Aucune tentative enregistrée : le système explique comment commencer (ajouter un cours, s'entraîner).
+\item[\textbf{3a.}] Une notion a trop peu de réponses : elle est affichée « pas assez de données » et n'est pas présentée comme lacune.
+\item[\textbf{7a.}] L'étudiant préfère réviser la notion autrement : il interroge ses cours (UC05) ou prépare une fiche (UC06).
+\end{itemize}
+\medskip
+\subsubsection*{UC08 — Planifier ses révisions}
+\addcontentsline{toc}{subsubsection}{UC08 — Planifier ses révisions}
+\noindent\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.6cm}X@{}}
+Niveau & objectif utilisateur · \textbf{Must have}\\[2pt]
+Acteur principal & Étudiant\\[2pt]
+Précondition & L'étudiant est authentifié ; la matière contient des notions validées.\\[2pt]
+Déclencheur & L'étudiant connaît la date d'un examen et veut organiser ses révisions.\\[2pt]
+\end{tabularx}\par\medskip
+\noindent \textbf{Parties prenantes et intérêts}\par\smallskip
+\begin{itemize}
+\item \emph{Étudiant} : un programme réaliste, compatible avec ses contraintes, qui donne plus de place à ses points faibles.
+\item \emph{Équipe} : des choix de séances explicables, ce qui est la différence revendiquée face aux outils concurrents.
+\end{itemize}
+\noindent \textbf{Garanties minimales :} aucune séance hors des disponibilités déclarées, aucun chevauchement entre séances, y compris entre matières.\par\smallskip
+\noindent \textbf{Garanties en cas de succès :} des séances de 30 ou 60 minutes sont enregistrées jusqu'à la date d'examen. Chaque séance cible une notion, avec sa priorité et la raison de ce choix.\par\smallskip
+\noindent \textbf{Scénario nominal}\par\smallskip
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+\item L'étudiant indique la matière et la date de l'examen.
+\item L'étudiant indique ou confirme ses disponibilités (créneaux ponctuels ou hebdomadaires).
+\item Le système calcule la priorité de chaque notion à partir du taux d'erreur, de l'urgence de l'examen et du temps écoulé depuis la dernière révision.
+\item Le système répartit des séances de 30 ou 60 minutes dans les créneaux disponibles, en commençant par les notions les plus prioritaires.
+\item Le système présente le planning proposé et, pour chaque séance, la notion visée et sa raison.
+\item L'étudiant accepte le planning.
+\item Le système enregistre les séances.
+\end{enumerate}
+\noindent \textbf{Extensions}\par\smallskip
+\begin{itemize}
+\item[\textbf{3a.}] Une notion n'a encore jamais été évaluée : elle reçoit une priorité initiale neutre.
+\item[\textbf{4a.}] Les créneaux sont insuffisants avant l'examen : le système conserve les séances les plus prioritaires et indique le nombre de séances non placées. Il ne crée aucun créneau hors disponibilités.
+\item[\textbf{6a.}] L'étudiant modifie ses disponibilités ou la date d'examen : seules les séances futures non réalisées sont recalculées, et le scénario reprend en 3.
+\end{itemize}
+\medskip
+\subsubsection*{UC09 — Réaliser une séance de révision}
+\addcontentsline{toc}{subsubsection}{UC09 — Réaliser une séance de révision}
+\noindent\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.6cm}X@{}}
+Niveau & objectif utilisateur · \textbf{Must have}\\[2pt]
+Acteur principal & Étudiant\\[2pt]
+Précondition & L'étudiant est authentifié ; une séance est planifiée (UC08).\\[2pt]
+Déclencheur & L'heure d'une séance planifiée arrive ; l'étudiant ouvre la séance.\\[2pt]
+\end{tabularx}\par\medskip
+\noindent \textbf{Parties prenantes et intérêts}\par\smallskip
+\begin{itemize}
+\item \emph{Étudiant} : savoir immédiatement quoi travailler, sans réfléchir à l'organisation, et voir son planning s'adapter à ses résultats.
+\end{itemize}
+\noindent \textbf{Garanties en cas de succès :} la séance est marquée réalisée, les résultats d'entraînement sont enregistrés, et les priorités des séances suivantes en tiennent compte.\par\smallskip
+\noindent \textbf{Scénario nominal}\par\smallskip
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+\item L'étudiant ouvre la séance prévue.
+\item Le système présente la notion visée, la raison de ce choix et les passages du cours à relire.
+\item L'étudiant relit les passages.
+\item L'étudiant s'entraîne sur la notion de la séance (UC03).
+\item L'étudiant déclare la séance terminée.
+\item Le système marque la séance réalisée et recalcule les priorités des séances futures.
+\end{enumerate}
+\noindent \textbf{Extensions}\par\smallskip
+\begin{itemize}
+\item[\textbf{1a.}] L'étudiant ne peut pas faire la séance : il la déclare manquée, et le système la replanifie (UC10, à partir de l'étape 2).
+\item[\textbf{4a.}] L'étudiant ne fait pas l'entraînement : la séance peut être terminée ; la maîtrise n'est pas modifiée.
+\end{itemize}
+\medskip
+\subsubsection*{UC10 — Replanifier une séance manquée}
+\addcontentsline{toc}{subsubsection}{UC10 — Replanifier une séance manquée}
+\noindent\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.6cm}X@{}}
+Niveau & objectif utilisateur · \textbf{Should have}\\[2pt]
+Acteur principal & \textbf{Temps} : la fin du créneau d'une séance non réalisée (voir methode.md §4)\\[2pt]
+Précondition & Une séance planifiée n'a pas été déclarée réalisée à la fin de son créneau.\\[2pt]
+Déclencheur & La fin du créneau est atteinte. Autre déclencheur : l'étudiant déclare la séance manquée (UC09, 1a).\\[2pt]
+\end{tabularx}\par\medskip
+\noindent \textbf{Parties prenantes et intérêts}\par\smallskip
+\begin{itemize}
+\item \emph{Étudiant} : ne pas perdre le travail prévu, être prévenu, et comprendre la nouvelle organisation.
+\end{itemize}
+\noindent \textbf{Garanties minimales :} aucune séance n'est déplacée hors des disponibilités ni en chevauchement ; l'historique des séances passées est conservé.\par\smallskip
+\noindent \textbf{Garanties en cas de succès :} la notion de la séance manquée est reprogrammée avant l'examen, et l'étudiant est informé avec la raison.\par\smallskip
+\noindent \textbf{Scénario nominal}\par\smallskip
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+\item Le système constate qu'une séance n'a pas été réalisée.
+\item Le système marque la séance comme manquée.
+\item Le système recalcule la priorité de la notion concernée.
+\item Le système reprogramme la notion dans le premier créneau libre compatible avant l'examen.
+\item Le système informe l'étudiant du changement et de sa raison.
+\end{enumerate}
+\noindent \textbf{Extensions}\par\smallskip
+\begin{itemize}
+\item[\textbf{4a.}] Il ne reste aucun créneau libre avant l'examen : le système prévient l'étudiant, sans créer de créneau hors disponibilités. Fin en échec.
+\end{itemize}
+\medskip
+\subsubsection*{UC11 — Traiter un signalement \emph{(format abrégé)}}
+\addcontentsline{toc}{subsubsection}{UC11 — Traiter un signalement}
+\noindent \textbf{Acteur principal :} Administrateur · \textbf{Niveau :} objectif utilisateur · \textbf{Should have}.\par\smallskip
+\noindent L'administrateur consulte les questions signalées par les étudiants (UC03, 7a). Pour chacune, il voit l'énoncé, les choix, la réponse attendue, le motif de l'étudiant et \textbf{le seul passage du cours dont la question provient}. Il n'a pas accès au reste du document, qui reste privé.\par\smallskip
+\noindent Il accepte le signalement (la question est corrigée ou retirée des prochains quiz) ou le rejette, avec une note. Le score des tentatives passées n'est pas modifié silencieusement. La décision est \textbf{journalisée} (administrateur, action, date).\par\smallskip
+\medskip
+\subsubsection*{UC12 — Gérer les comptes utilisateurs \emph{(format abrégé, regroupement CRUD)}}
+\addcontentsline{toc}{subsubsection}{UC12 — Gérer les comptes utilisateurs}
+\noindent \textbf{Acteur principal :} Administrateur · \textbf{Niveau :} objectif utilisateur · \textbf{Should have}.\par\smallskip
+\noindent L'administrateur recherche un compte et consulte son état : inscription, dernière connexion, compte actif ou non, nombre de signalements. Il peut désactiver ou réactiver le compte. Chaque changement d'état est \textbf{journalisé}. Il ne voit ni les documents ni les résultats détaillés de l'étudiant.\par\smallskip
+\medskip
+\subsubsection*{UC13 — Suivre l'activité de la plateforme \emph{(format abrégé)}}
+\addcontentsline{toc}{subsubsection}{UC13 — Suivre l'activité de la plateforme}
+\noindent \textbf{Acteur principal :} Administrateur · \textbf{Niveau :} objectif utilisateur · \textbf{Should have}.\par\smallskip
+\noindent L'administrateur consulte des statistiques générales et agrégées :\par\smallskip
+\begin{itemize}
+\item nombre de comptes actifs ;
+\item quiz générés et passés ;
+\item signalements ouverts ;
+\item volume et coût des appels au service d'IA.
+\end{itemize}
+\noindent Ces chiffres ne donnent accès à aucune donnée individuelle d'étudiant.\par\smallskip
+\medskip
 
 \section{USER STORIES ET RÈGLES DE FONCTIONNEMENT}
 \subsection{User stories principales}
@@ -436,13 +791,13 @@ L'application suivra une architecture client--serveur. Le frontend envoie des re
 \subsection{Technologies envisagées}
 \begin{center}\begin{tabularx}{\textwidth}{|p{3.1cm}|X|}\hline
 Interface & React avec TypeScript \\\hline
-Backend & Laravel (PHP) \\\hline
+Backend & Python avec FastAPI, SQLAlchemy et Alembic \\\hline
 Base de données & PostgreSQL (pgvector seulement si la recherche sémantique est retenue) \\\hline
 Intelligence artificielle & API d'IA externe (fournisseur à choisir après tests) \\\hline
 Collaboration & Git et GitHub \\\hline
-Déploiement & Hébergement compatible PHP/Laravel et PostgreSQL, à sélectionner \\\hline
+Déploiement & Conteneurs Docker (API FastAPI et PostgreSQL), hébergeur à sélectionner \\\hline
 \end{tabularx}\end{center}
-Nous avons retenu Laravel pour le backend. Le fournisseur d'IA et la solution d'hébergement seront choisis après des essais techniques et une estimation des coûts.
+Nous avons retenu FastAPI pour le backend ; la base PostgreSQL et les modèles SQLAlchemy sont déjà en place. Le fournisseur d'IA et la solution d'hébergement seront choisis après des essais techniques et une estimation des coûts.
 
 
 \subsection{Justification des choix technologiques}
@@ -453,10 +808,18 @@ React sera utilisé pour développer l'interface utilisateur de StudyNova. Cette
 
 TypeScript complète React en ajoutant un système de typage statique. Il permet de mieux structurer les données manipulées dans l'application et de détecter certaines erreurs pendant le développement.
 
-\subsubsection{Laravel -- Développement du backend}
-Laravel sera utilisé pour développer la partie serveur de StudyNova. Il permettra de gérer les requêtes provenant du frontend, l'authentification des utilisateurs, les traitements métier et les échanges avec la base de données. Il sera également chargé de communiquer avec le service d'intelligence artificielle pour transmettre les contenus nécessaires à la génération des quiz et récupérer les questions produites.
+\subsubsection{FastAPI -- Développement du backend}
+FastAPI, un framework web Python, sera utilisé pour développer la partie serveur de StudyNova. Il gère les requêtes provenant du frontend, l'authentification des utilisateurs, les traitements métier et les échanges avec la base de données. Il communique également avec le service d'intelligence artificielle pour transmettre les contenus nécessaires à la génération des quiz et récupérer les questions produites.
 
-Le choix de Laravel permet ainsi de centraliser les traitements et de séparer clairement la logique serveur de l'interface utilisateur.
+Ce choix, qui remplace Laravel envisagé au départ, repose sur plusieurs avantages pour notre projet :
+\begin{itemize}
+\item \textbf{Écosystème Python} : l'extraction de texte des PDF, le découpage en passages, les appels aux services d'IA et les calculs de maîtrise et de planning s'appuient sur des bibliothèques Python matures. Le volet data et IA est ainsi développé dans le même langage que l'API.
+\item \textbf{Validation des données} : les schémas Pydantic contrôlent automatiquement les données reçues et renvoyées par l'API.
+\item \textbf{Documentation automatique} : FastAPI produit une description OpenAPI de toutes les routes, consultable dans le navigateur et utilisable pour générer un client typé côté frontend.
+\item \textbf{Accès aux données} : SQLAlchemy décrit les tables sous forme de classes Python et Alembic versionne les évolutions du schéma PostgreSQL.
+\end{itemize}
+
+Ce choix permet de centraliser les traitements et de séparer clairement la logique serveur de l'interface utilisateur.
 
 \subsubsection{PostgreSQL -- Gestion de la base de données}
 PostgreSQL sera utilisé pour stocker et organiser les données de l'application. Il permettra notamment de gérer les informations relatives aux utilisateurs, aux matières, aux documents, aux quiz, aux réponses, aux résultats et aux séances de révision.
@@ -474,324 +837,136 @@ Git sera utilisé pour suivre les modifications du code source et gérer les dif
 Cette organisation permettra de répartir le développement, de suivre les contributions de chacun et de faciliter l'intégration des différentes parties de l'application.
 
 \subsubsection{Synthèse des choix technologiques}
-Les technologies retenues sont complémentaires : React et TypeScript permettront de construire l'interface, Laravel assurera les traitements côté serveur, PostgreSQL conservera les données et l'API d'intelligence artificielle apportera les fonctionnalités de génération pédagogique. Enfin, Git et GitHub faciliteront le développement collaboratif.
+Les technologies retenues sont complémentaires : React et TypeScript permettront de construire l'interface, FastAPI assurera les traitements côté serveur, PostgreSQL conservera les données et l'API d'intelligence artificielle apportera les fonctionnalités de génération pédagogique. Enfin, Git et GitHub faciliteront le développement collaboratif.
 
 Cette architecture doit permettre de construire une application organisée, évolutive et adaptée aux fonctionnalités attendues de StudyNova.
-\subsection{Statut et portée des modèles de conception}
-Les diagrammes de classes UML et le modèle conceptuel de données (MCD) présentés ci-après constituent une \textbf{première proposition de modélisation de StudyNova}. Ils traduisent notre compréhension actuelle des besoins et permettent de discuter de la structure du domaine métier avec l'enseignant.
+\subsection{Démarche de modélisation}
+Les schémas de conception suivent les règles établies pour chaque notation :
+\begin{itemize}
+\item \textbf{Modèle du domaine} (Larman, \emph{Applying UML and Patterns}, ch.~9--10 ; Audibert, \emph{UML~2}, §9-3) : un diagramme de classes \emph{d'analyse} qui représente les concepts du métier. Il ne contient \textbf{ni opérations, ni identifiants, ni clés étrangères} : les liens sont des associations nommées par un verbe, avec leurs multiplicités. La composition n'est utilisée que pour des parties qui partagent le cycle de vie de leur tout (Fowler).
+\item \textbf{Diagrammes de séquence système} (Larman, ch.~10) : un diagramme par scénario de cas d'utilisation, avec StudyNova en boîte noire. Seuls les événements qui traversent la frontière du système y figurent, nommés par leur intention. Un seul diagramme de \emph{conception} montre l'architecture technique.
+\item \textbf{MCD Merise} : identifiant souligné, associations nommées par un verbe, cardinalités (min,max) lues depuis l'entité, \textbf{aucune clé étrangère et aucune donnée calculée} ; les propriétés d'un couple d'entités sont portées par l'association.
+\end{itemize}
+Ces modèles sont alignés sur le schéma PostgreSQL déjà implémenté (26 tables, dossier \texttt{database/}). Les diagrammes de grande taille sont découpés en vues ; une classe ou une entité marquée « (réf.) » est détaillée dans une autre vue.
 
-\textbf{Ces schémas ne constituent pas des modèles définitifs ou validés.} Les associations, les cardinalités, les attributs et certaines contraintes d'intégrité seront vérifiés et, si nécessaire, ajustés pendant la conception détaillée, avant la mise en place du modèle logique et des tables PostgreSQL.
-
-Le diagramme UML adopte une vue orientée objet, organisée par responsabilités et modules fonctionnels. Le MCD adopte une vue conceptuelle des données et de leurs relations. Ces deux approches sont complémentaires, mais leurs éléments ne se correspondent pas nécessairement un à un : une classe abstraite UML, par exemple, n'implique pas automatiquement la création d'une table en base de données.
-
-Les points à préciser concernent notamment le rattachement des questions et des tentatives aux quiz ou aux examens blancs, la traçabilité des passages sources, la représentation des réponses, la planification des séances et la journalisation des actions administratives. Ces choix seront discutés et documentés lors du passage au schéma relationnel.
-
-\subsection{Modèle de classes métier}
-Le modèle UML de StudyNova est présenté en six diagrammes afin de
-faciliter la lecture. Le premier présente les cinq packages et leurs
-dépendances ; les cinq suivants détaillent les classes, les attributs,
-les opérations et les principales associations de chaque module.
-Les classes appartenant à d'autres packages peuvent apparaître sous
-forme de références externes, afin de rendre les liens explicites.
-
-\clearpage
-\begin{landscape}
+\subsection{Modèle du domaine}
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.98\linewidth,height=0.80\textheight,keepaspectratio]{00_Packages_StudyNova.pdf}
-    \caption{Vue globale des cinq packages de StudyNova.}
-    \label{fig:classes}
+\centering
+\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{classes-1-comptes-cours.png}
+\caption{Modèle du domaine -- vue 1 : comptes, matières et cours.}
 \end{figure}
-\end{landscape}
+Un \emph{Utilisateur} est soit un \emph{Étudiant}, soit un \emph{Administrateur}. La maîtrise d'une notion est une classe-association entre l'étudiant et la notion : elle n'existe que pour ce couple.
 
-\clearpage
-\begin{landscape}
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.98\linewidth,height=0.80\textheight,keepaspectratio]{01_Comptes_Administration.pdf}
-    \caption{Package 01 : Comptes et administration.}
-    \label{fig:uml-comptes}
+\centering
+\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{classes-2-evaluations.png}
+\caption{Modèle du domaine -- vue 2 : évaluations.}
 \end{figure}
-\end{landscape}
+Quiz et examen blanc spécialisent la même \emph{Évaluation}, ce qui correspond à la table unique \texttt{assessments} de la base. Une réponse sélectionne un ou plusieurs choix ; chaque question s'appuie sur au moins un passage du cours.
 
-\clearpage
-\begin{landscape}
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.98\linewidth,height=0.80\textheight,keepaspectratio]{02_Cours_Ressources.pdf}
-    \caption{Package 02 : Cours et ressources.}
-    \label{fig:uml-cours}
+\centering
+\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{classes-3-planning.png}
+\caption{Modèle du domaine -- vue 3 : planning des révisions.}
 \end{figure}
-\end{landscape}
-
-\clearpage
-\begin{landscape}
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.98\linewidth,height=0.80\textheight,keepaspectratio]{03_Evaluations.pdf}
-    \caption{Package 03 : Évaluations.}
-    \label{fig:uml-evaluations}
+\centering
+\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{classes-4-assistant-fiches.png}
+\caption{Modèle du domaine -- vue 4 : assistant pédagogique et fiches.}
 \end{figure}
-\end{landscape}
-
-\clearpage
-\begin{landscape}
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.98\linewidth,height=0.80\textheight,keepaspectratio]{04_Progression_Planning.pdf}
-    \caption{Package 04 : Progression et planning.}
-    \label{fig:uml-planning}
+\centering
+\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{classes-5-administration-ia.png}
+\caption{Modèle du domaine -- vue 5 : administration et suivi des appels IA.}
 \end{figure}
-\end{landscape}
-
-\clearpage
-\begin{landscape}
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.98\linewidth,height=0.80\textheight,keepaspectratio]{05_Assistant_Pedagogique.pdf}
-    \caption{Package 05 : Assistant pédagogique.}
-    \label{fig:uml-assistant}
-\end{figure}
-\end{landscape}
-
-\clearpage
-Les diagrammes de classes UML présentent l'organisation de StudyNova en cinq packages : \textbf{Comptes et administration}, pour la gestion des utilisateurs et des signalements ; \textbf{Cours et ressources}, pour les matières, documents et fiches de révision ; \textbf{Évaluations}, pour les quiz, examens blancs et résultats ; \textbf{Progression et planning}, pour le suivi des connaissances et l'organisation des révisions ; et \textbf{Assistant pédagogique}, pour les échanges avec l'IA et les références aux cours.
-
-Cette organisation permet de détailler les classes, leurs attributs, leurs méthodes et leurs relations, tout en rendant les diagrammes plus lisibles. Elle complète le modèle conceptuel de données (MCD) présenté dans la suite de cette documentation technique.
 
 \subsection{Diagrammes de séquence}
-
-Les diagrammes de séquence permettent de présenter
-le fonctionnement de StudyNova en montrant les échanges
-entre l'étudiant, l'interface React, le backend Laravel,
-la base de données PostgreSQL et le service
-d'intelligence artificielle.
-
-Nous avons retenu cinq scénarios représentatifs :
-l'authentification, l'importation des documents et
-la génération de quiz, le passage des quiz et le suivi
-de la progression, la planification des révisions
-et l'utilisation de l'assistant pédagogique.
-
-% ==========================================
-% 1. AUTHENTIFICATION
-% ==========================================
-
-\clearpage
-\subsubsection{Authentification}
-
-Ce diagramme présente les différentes étapes de
-connexion d'un étudiant à StudyNova. L'utilisateur
-saisit son adresse e-mail et son mot de passe depuis
-l'interface React. Le backend Laravel vérifie les
-identifiants à l'aide de la base de données PostgreSQL.
-
-Lorsque les informations sont correctes, l'étudiant
-accède à son espace personnel. Dans le cas contraire,
-un message d'erreur est affiché.
+Chaque diagramme de séquence système illustre le scénario nominal et les principales extensions d'une fiche de cas d'utilisation. L'authentification n'a pas de diagramme : c'est une précondition, pas un cas d'utilisation.
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[
-        width=0.96\linewidth,
-        height=0.64\textheight,
-        keepaspectratio
-    ]{seq_01_authentification.png}
-    \caption{Diagramme de séquence :
-    Authentification de l'étudiant.}
-    \label{fig:sequence-auth}
+\centering
+\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{seq-01-ajouter-un-cours.png}
+\caption{SSD -- UC01 Ajouter un cours à réviser.}
 \end{figure}
-
-% ==========================================
-% 2. IMPORTATION PDF ET GENERATION DE QUIZ
-% ==========================================
-
-\clearpage
-\subsubsection{Importation d'un PDF et génération d'un quiz}
-
-Ce diagramme décrit le processus d'importation
-d'un document PDF et la génération automatique
-d'un quiz à partir de son contenu.
-
-Après avoir sélectionné un document, l'étudiant
-l'envoie au backend Laravel. Le système vérifie
-le fichier, extrait son texte et transmet les
-informations nécessaires au service d'intelligence
-artificielle.
-
-L'IA génère les questions et les choix de réponse,
-qui sont ensuite enregistrés dans PostgreSQL.
-En cas de problème lors de l'extraction ou de
-la génération, un message d'erreur est affiché.
-
 \begin{figure}[H]
-    \centering
-    \includegraphics[
-        width=0.96\linewidth,
-        height=0.64\textheight,
-        keepaspectratio
-    ]{seq_02_import_quiz.png}
-    \caption{Diagramme de séquence :
-    Importation d'un PDF et génération d'un quiz.}
-    \label{fig:sequence-importquiz}
+\centering
+\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{seq-02-sentrainer.png}
+\caption{SSD -- UC03 S'entraîner sur une matière.}
 \end{figure}
-
-% ==========================================
-% 3. PASSAGE DU QUIZ ET PROGRESSION
-% ==========================================
-
-\clearpage
-\subsubsection{Passage du quiz et suivi de la progression}
-
-Ce diagramme présente le déroulement d'un quiz
-déjà généré. L'étudiant ouvre le questionnaire,
-répond aux différentes questions puis valide
-ses réponses.
-
-Le backend Laravel vérifie la tentative,
-calcule le score à partir des bonnes réponses
-et enregistre le résultat dans PostgreSQL.
-
-Les informations obtenues permettent également
-de mettre à jour le niveau de maîtrise des notions.
-L'étudiant peut ensuite consulter son score,
-la correction et les notions à retravailler.
-
-En cas de soumission invalide, l'application
-affiche un message d'erreur.
-
 \begin{figure}[H]
-    \centering
-    \includegraphics[
-        width=0.96\linewidth,
-        height=0.64\textheight,
-        keepaspectratio
-    ]{seq_05_passage_quiz.png}
-    \caption{Diagramme de séquence :
-    Passage du quiz et mise à jour de la progression.}
-    \label{fig:sequence-passagequiz}
+\centering
+\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{seq-03-examen-blanc.png}
+\caption{SSD -- UC04 Passer un examen blanc.}
 \end{figure}
-
-% ==========================================
-% 4. PLANIFICATION DES REVISIONS
-% ==========================================
-
-\clearpage
-\subsubsection{Planification des révisions}
-
-Ce diagramme explique comment StudyNova génère
-un planning de révision personnalisé.
-
-L'étudiant renseigne ses disponibilités et ses
-dates d'examen. Le backend récupère également
-les notions à retravailler et transmet ces
-informations au service de planification.
-
-Le système organise les séances en fonction
-des priorités, tout en respectant les créneaux
-disponibles. Le planning généré est enregistré
-dans PostgreSQL puis affiché à l'étudiant.
-
-Lorsqu'une séance est reportée, StudyNova
-recherche un nouveau créneau adapté.
-Si aucun créneau n'est disponible,
-l'utilisateur est informé.
-
 \begin{figure}[H]
-    \centering
-    \includegraphics[
-        width=0.96\linewidth,
-        height=0.64\textheight,
-        keepaspectratio
-    ]{seq_03_planning.png}
-    \caption{Diagramme de séquence :
-    Génération et adaptation du planning de révision.}
-    \label{fig:sequence-planning}
+\centering
+\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{seq-04-interroger-ses-cours.png}
+\caption{SSD -- UC05 Interroger ses cours.}
 \end{figure}
-
-% ==========================================
-% 5. ASSISTANT PEDAGOGIQUE
-% ==========================================
-
-\clearpage
-\subsubsection{Assistant pédagogique}
-
-Ce dernier diagramme présente les interactions
-entre l'étudiant et l'assistant pédagogique
-de StudyNova.
-
-L'étudiant pose une question concernant ses cours.
-Le backend Laravel récupère les passages pertinents
-des documents et transmet la question ainsi que
-le contexte au service d'intelligence artificielle.
-
-La réponse générée est ensuite enregistrée
-dans l'historique de la conversation et affichée
-avec les références aux passages utilisés.
-
-Si aucun passage pertinent n'est trouvé,
-l'application en informe l'étudiant au lieu
-de présenter une réponse sans source fiable.
-
 \begin{figure}[H]
-    \centering
-    \includegraphics[
-        width=0.96\linewidth,
-        height=0.64\textheight,
-        keepaspectratio
-    ]{seq_04_assistant.png}
-    \caption{Diagramme de séquence :
-    Assistant pédagogique et références aux cours.}
-    \label{fig:sequence-assistant}
+\centering
+\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{seq-05-planifier.png}
+\caption{SSD -- UC08 Planifier ses révisions.}
 \end{figure}
-
-\clearpage
-\subsection{Données à conserver}
-La base devra notamment contenir les utilisateurs, matières, documents, quiz, questions, tentatives, réponses, examens et séances de révision. Les réponses individuelles doivent être stockées séparément des questions pour permettre l'historique et le calcul des lacunes.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{seq-06-replanifier.png}
+\caption{SSD -- UC10 Replanifier une séance manquée (acteur principal : le Temps).}
+\end{figure}
+Le diagramme de conception suivant détaille un point d'architecture : la génération d'un quiz prend plusieurs secondes. L'API enregistre la demande, confie la génération à une tâche de fond et répond immédiatement ; l'interface interroge ensuite le statut jusqu'à ce que le quiz soit prêt.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{seq-07-conception-generation-quiz.png}
+\caption{Conception -- génération d'un quiz : interface React, API FastAPI, tâche de fond, PostgreSQL et service d'IA.}
+\end{figure}
 
 \subsection{Modèle conceptuel de données (MCD)}
 \begin{landscape}
-\begin{figure}[p]\centering
-\includegraphics[width=0.96\linewidth,height=0.84\textheight,keepaspectratio]{mcd-referentiel-apprentissage.png}
-\caption{Proposition préliminaire du MCD Merise global de StudyNova (cardinalités à confirmer).}\label{fig:mcd}
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.98\linewidth,height=0.84\textheight,keepaspectratio]{mcd-1-cours-evaluations.png}
+\caption{MCD -- vue 1 : cours, évaluations et maîtrise.}
 \end{figure}
 \end{landscape}
-\clearpage
-Le modèle de données doit couvrir les comptes, les cours, les notions, les évaluations, les réponses, les séances et l'administration. Les cardinalités métier envisagées sont : un utilisateur possède zéro à plusieurs matières ; une matière possède zéro à plusieurs documents et notions ; une évaluation (quiz ou examen blanc) possède une ou plusieurs questions ; une tentative appartient à un utilisateur et à un quiz ou un examen blanc ; une réponse appartient à une tentative et concerne une question ; une séance appartient à un utilisateur et peut cibler une notion. Le MCD global est présenté à la figure~\ref{fig:mcd}. Certaines liaisons graphiques restent exploratoires : leur sens, leurs cardinalités et les contraintes de cohérence devront être confirmés lors du passage au schéma relationnel.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.70\textheight,keepaspectratio]{mcd-2-planning.png}
+\caption{MCD -- vue 2 : planning des révisions.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.70\textheight,keepaspectratio]{mcd-3-assistant-fiches.png}
+\caption{MCD -- vue 3 : assistant pédagogique et fiches.}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.70\textheight,keepaspectratio]{mcd-4-administration-ia.png}
+\caption{MCD -- vue 4 : administration et suivi des appels IA.}
+\end{figure}
 
-\subsection{Dictionnaire de données (extrait)}
-\begin{longtable}{p{2.8cm}p{5.7cm}p{4.4cm}}
+\subsection{Passage au modèle logique et à la base PostgreSQL}
+Le passage du MCD au modèle relationnel applique les trois règles classiques : chaque entité devient une table dont l'identifiant est la clé primaire (R1) ; une association dont les deux pattes sont en (0,n) ou (1,n) devient une table dont la clé réunit les identifiants reliés, avec ses propriétés (R2) ; une association avec une patte en (1,1) ou (0,1) devient une clé étrangère du côté de cette patte (R3).
+\begin{longtable}{p{4.6cm}p{4.2cm}p{4.2cm}}
 \toprule
-\textbf{Entité} & \textbf{Champs principaux} & \textbf{Utilité}\\\midrule
-Utilisateur & id, email, password\_hash, role, email\_verifie, actif & Compte et autorisations\\
-Matiere & id, utilisateur\_id, nom & Organisation des cours\\
-Document & id, matiere\_id, chemin, statut\_extraction & PDF importé\\
-PassageSource & id, document\_id, position, texte & Source vérifiable pour l'IA\\
-Notion & id, matiere\_id, libelle & Référentiel des notions sans doublons\\
-Quiz & id, document\_id, date\_creation & Questionnaire généré\\
-Question & id, quiz\_id, examen\_blanc\_id, notion\_id, passage\_source\_id, enonce & Évaluation et traçabilité\\
-Tentative & id, utilisateur\_id, quiz\_id, examen\_blanc\_id, debut, fin, statut, score & Historique des passages\\
-Choix & id, question\_id, libelle, est\_correct & Propositions du QCM\\
-Reponse & id, tentative\_id, question\_id, choix\_id & Correction et lacunes\\
-ExamenBlanc & id, matiere\_id, duree\_minutes & Épreuve chronométrée\\
-Examen & id, matiere\_id, date & Échéance réelle\\
-Disponibilite & id, utilisateur\_id, debut, fin & Créneaux disponibles\\
-SeanceRevision & id, utilisateur\_id, examen\_id, notion\_id, debut, duree, statut & Planning et replanification\\
-Signalement & id, auteur\_id, question\_id, motif, statut & Modération des questions\\
-ActionAudit & id, administrateur\_id, type, date & Traçabilité des actions sensibles\\
-Conversation / Message & id, utilisateur\_id, matiere\_id ; id, conversation\_id, role, contenu & Assistant IA et historique\\
-FicheRevision & id, utilisateur\_id, matiere\_id, contenu & Fiches sauvegardées\\
+\textbf{Élément du MCD} & \textbf{Table PostgreSQL} & \textbf{Règle}\\\midrule
+UTILISATEUR & \texttt{users} & R1\\
+MATIÈRE, DOCUMENT, PASSAGE & \texttt{subjects}, \texttt{course\_documents}, \texttt{source\_passages} & R1, clés étrangères par R3\\
+NOTION, SYNONYME & \texttt{concepts}, \texttt{concept\_aliases} & R1\\
+ÉVALUATION (quiz, examen blanc) & \texttt{assessments} & R1, colonne \texttt{type}\\
+PORTER SUR & \texttt{assessment\_documents} & R2\\
+QUESTION, CHOIX & \texttt{questions}, \texttt{question\_choices} & R1\\
+S'APPUYER SUR & \texttt{question\_sources} & R2\\
+TENTATIVE, RÉPONSE & \texttt{attempts}, \texttt{attempt\_answers} & R1\\
+SÉLECTIONNER & \texttt{attempt\_answer\_choices} & R2\\
+MAÎTRISER & \texttt{concept\_masteries} & R2 (association porteuse)\\
+EXAMEN, DISPONIBILITÉ, SÉANCE & \texttt{exams}, \texttt{availabilities}, \texttt{revision\_sessions} & R1\\
+SIGNALEMENT, ACTION\_ADMINISTRATIVE & \texttt{question\_reports}, \texttt{audit\_actions} & R1\\
+CONVERSATION, MESSAGE, FICHE & \texttt{conversations}, \texttt{messages}, \texttt{revision\_sheets} & R1\\
+CITER, RÉFÉRENCER & \texttt{message\_sources}, \texttt{revision\_sheet\_sources} & R2\\
+GÉNÉRATION\_IA & \texttt{ai\_generations} & R1\\
 \bottomrule
 \end{longtable}
-\paragraph{Contraintes d'intégrité à appliquer.}
-\begin{itemize}
-\item Chaque question appartient à une évaluation unique : soit un quiz, soit un examen blanc ; les deux liens ne sont jamais renseignés simultanément.
-\item Chaque tentative concerne exactement un quiz ou un examen blanc ; la vérification se fait en base et dans l'API.
-\item Chaque réponse est liée à une question effectivement présente dans l'évaluation de sa tentative.
-\item Le couple (matière, libellé normalisé) d'une notion est unique ; les synonymes générés par l'IA sont rapprochés d'une notion existante avant enregistrement.
-\item Le modèle UML et le MCD représentent les règles métier ; les clés étrangères et les contraintes SQL seront précisées dans le modèle logique de données.
-\end{itemize}
-Pour les tentatives, \texttt{quiz\_id} et \texttt{examen\_blanc\_id} sont exclusifs : une tentative concerne l'un ou l'autre. Cette contrainte sera contrôlée dans la base et l'API.
+Au niveau physique, quelques choix s'ajoutent au modèle conceptuel : des identifiants UUID, des colonnes calculées conservées pour la performance (score d'une tentative, justesse d'une réponse), des dates techniques de création et de mise à jour, et des contraintes vérifiées par la base (absence de chevauchement des séances, évaluation publiée non modifiable, cohérence entre une réponse et l'évaluation de sa tentative). Le schéma complet et ses tests sont décrits dans \texttt{database/README.md}.
 
 \section{CONTRAINTES TECHNIQUES ET BESOINS NON FONCTIONNELS}
 \subsection{Contraintes techniques}
@@ -889,12 +1064,12 @@ Ces mesures permettront de construire une plateforme plus fiable, respectueuse d
 
 \textbf{Qualité de l'IA :} une question générée conserve un lien vers un passage du cours. L'étudiant peut signaler une question erronée. Le signalement est transmis à l'administration ; le score d'une tentative passée n'est pas modifié silencieusement.
 
-\textbf{Pannes et coûts :} si l'API d'IA ne répond pas, les documents, quiz déjà enregistrés, résultats et plannings restent consultables. Les appels IA seront limités par utilisateur et suivis pour éviter les dépenses imprévues. Les clés API restent uniquement côté Laravel.
+\textbf{Pannes et coûts :} si l'API d'IA ne répond pas, les documents, quiz déjà enregistrés, résultats et plannings restent consultables. Les appels IA seront limités par utilisateur et suivis pour éviter les dépenses imprévues. Les clés API restent uniquement côté serveur, dans l'API FastAPI.
 
 \textbf{Sécurité des comptes :} vérification de l'e-mail, procédure de réinitialisation du mot de passe, limitation du nombre de tentatives de connexion et contrôle d'accès côté serveur sur chaque document privé.
 
 \subsection{Déploiement et méthode de développement}
-En local, React communiquera avec l'API Laravel, elle-même reliée à PostgreSQL. Pour la démonstration, nous choisirons un hébergement compatible avec ces trois composants et un stockage privé pour les PDF. Les secrets (mots de passe, clés API) seront placés dans des variables d'environnement et non dans GitHub.
+En local, React communiquera avec l'API FastAPI, elle-même reliée à PostgreSQL ; l'API et la base sont lancées ensemble avec Docker Compose. Pour la démonstration, nous choisirons un hébergement compatible avec ces trois composants et un stockage privé pour les PDF. Les secrets (mots de passe, clés API) seront placés dans des variables d'environnement et non dans GitHub.
 
 Nous utiliserons un dépôt GitHub commun et GitHub Projects pour suivre les tâches. Chaque fonctionnalité sera développée sur une branche dédiée, puis intégrée à la branche principale après une pull request relue par un autre membre. Un fichier README expliquera comment installer et lancer le projet. Nous prévoyons également des tests des principales routes API et des parcours étudiant.
 
@@ -936,7 +1111,7 @@ gestion des matières, quiz et calendrier. \\
 \hline
 
 API et gestion des comptes
-& Développement Laravel, authentification,
+& Développement FastAPI, authentification,
 gestion des utilisateurs et droits d'accès. \\
 \hline
 
@@ -988,7 +1163,7 @@ Nous prévoyons une intégration progressive. Le socle \emph{Must have} doit êt
 \toprule
 \textbf{Période} & \textbf{Travaux prévus}\\\midrule
 Jusqu'au 15 novembre & Cadrage et règles métier ; maquettes initiales (finalisation des maquettes Figma en cours)\\
-16--29 novembre & Base PostgreSQL, comptes Laravel, import PDF, premiers quiz et résultats\\
+16--29 novembre & Base PostgreSQL et modèles SQLAlchemy, comptes, import PDF, premiers quiz et résultats\\
 30 novembre--13 décembre & Planning de base, notion et lacunes, tests automatisés du calendrier ; premiers essais IA conversationnelle\\
 14--20 décembre & Replanification, examens blancs, administration, fiches et intégration\\
 21--fin décembre & Marge de correction, sécurité, tests utilisateurs, déploiement et démonstration\\
@@ -1001,7 +1176,3 @@ Le principal risque technique concerne le planning intelligent : un prototype de
 \section*{CONCLUSION}\addcontentsline{toc}{section}{CONCLUSION}
 StudyNova doit aider l'étudiant à passer de la lecture de ses cours à une révision organisée. Notre priorité est de relier les documents, les quiz, les résultats et le planning. Nous souhaitons d'abord développer un parcours simple et complet avant d'ajouter des fonctionnalités plus avancées. Les choix techniques et les diagrammes seront affinés au fur et à mesure du projet et des échanges avec l'enseignant.
 \end{document}
-
-
-
-
