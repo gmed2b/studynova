@@ -19,12 +19,16 @@ from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
+from app.api.deps import SESSION_COOKIE  # noqa: E402
+from app.api.routes.auth import account_limiter, ip_limiter  # noqa: E402
 from app.core.config import Settings, get_settings  # noqa: E402
 from app.core.database import engine, get_db  # noqa: E402
+from app.core.security import create_session_token  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import User  # noqa: E402
 
 API_DIRECTORY = Path(__file__).resolve().parents[1]
+TEST_SETTINGS = Settings(secret_key="t" * 32, cookie_secure=False)
 
 
 @pytest.fixture(scope="session")
@@ -61,10 +65,14 @@ def make_user(db: Session) -> Callable[..., User]:
 @pytest.fixture
 def client_for(db: Session) -> Generator[Callable[[User | None], TestClient], None, None]:
     app.dependency_overrides[get_db] = lambda: db
-    app.dependency_overrides[get_settings] = lambda: Settings(dev_auth_enabled=True)
+    app.dependency_overrides[get_settings] = lambda: TEST_SETTINGS
 
     def _client(user: User | None) -> TestClient:
-        return TestClient(app, headers={"X-User-Id": str(user.id)} if user else {})
+        """Un navigateur déjà connecté avec ce compte, ou non connecté."""
+        cookies = {SESSION_COOKIE: create_session_token(user, TEST_SETTINGS)} if user else {}
+        return TestClient(app, cookies=cookies)
 
+    account_limiter.clear()
+    ip_limiter.clear()
     yield _client
     app.dependency_overrides.clear()

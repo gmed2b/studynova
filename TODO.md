@@ -21,9 +21,9 @@
 
 ## À faire plus tard : API et logique métier
 
-- [ ] Authentification et autorisation.
 - [x] CRUD des matières, examens, disponibilités et notions (schémas, routes, tests).
-- [ ] Remplacer la connexion provisoire `X-User-Id` (`api/app/api/deps.py`).
+- [x] Inscription, connexion, déconnexion, profil et changement de mot de passe.
+- [ ] Vérification de l'e-mail et mot de passe oublié (service d'envoi à choisir).
 - [ ] Schémas Pydantic et routes FastAPI restants.
 - [ ] Import et extraction des PDF.
 - [ ] Génération IA des quiz et examens blancs.

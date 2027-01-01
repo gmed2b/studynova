@@ -7,8 +7,6 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core.config import Settings, get_settings
-from app.main import app
 from app.models import CourseDocument, Subject, User
 
 URL = "/api/v1/subjects"
@@ -145,9 +143,3 @@ def test_login_is_required(client_for: ClientFor, make_user: MakeUser) -> None:
     assert client_for(None).get(URL).status_code == 401
     assert client_for(make_user("inactif", is_active=False)).get(URL).status_code == 401
     assert client_for(make_user("admin", role="admin")).get(URL).status_code == 403
-
-
-def test_provisional_login_is_off_by_default(client: TestClient) -> None:
-    assert Settings.model_fields["dev_auth_enabled"].default is False
-    app.dependency_overrides[get_settings] = lambda: Settings(dev_auth_enabled=False)
-    assert client.get(URL).status_code == 401

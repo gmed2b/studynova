@@ -16,16 +16,17 @@ StudyNova relie **documents, évaluations, résultats, recommandations et calend
 
 ## État du projet
 
-La **base PostgreSQL** et les **classes SQLAlchemy** sont implémentées. L'API propose les CRUD des **matières, examens, disponibilités et notions** ; le reste de la logique métier n'est pas encore développé.
+La **base PostgreSQL** et les **classes SQLAlchemy** sont implémentées. L'API propose la **connexion**, le **profil** et les CRUD des **matières, examens, disponibilités et notions** ; le reste de la logique métier n'est pas encore développé.
 
-La connexion est **provisoire** : en local, l'étudiant est indiqué par l'en-tête `X-User-Id`, sans mot de passe (`DEV_AUTH_ENABLED=true`, à ne jamais activer en ligne).
+L'étudiant se connecte par e-mail et mot de passe ; sa session est un cookie que le navigateur renvoie tout seul. Depuis React, ajouter `credentials: "include"` à chaque appel `fetch`.
 
 ```bash
 docker compose up -d --build
-docker compose exec api uv run python -m app.seed_dev   # crée deux étudiants de test et affiche leur X-User-Id
 ```
 
-Les routes se testent ensuite sur <http://localhost:8000/docs>. Les tests automatiques des routes ont besoin d'une base PostgreSQL vide, indiquée par `TEST_DATABASE_URL` ; sans elle, ils sont ignorés.
+Pour tester sur la page ci-dessous, créer d'abord un compte avec `POST /auth/register` : la connexion est automatique. En ligne, définir `SECRET_KEY`, garder `COOKIE_SECURE=true` et servir l'interface et l'API sous le même domaine.
+
+Les routes se testent sur <http://localhost:8000/docs>. Les tests automatiques des routes ont besoin d'une base PostgreSQL vide, indiquée par `TEST_DATABASE_URL` ; sans elle, ils sont ignorés.
 
 ## Arborescence
 
